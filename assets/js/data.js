@@ -13,10 +13,10 @@
 window.SITE_DATA = {
   meta: {
     syncedAt: "2026-10-24",
-    updatedAt: "2026-12-12",
+    updatedAt: "2026-12-13",
     githubUser: "anticipate218",
     scholarId: "9DUk4NYAAAAJ",
-    githubStarsTotal: 93,
+    githubStarsTotal: 107,
     /* 预印本暂时隐藏，改为 true 即恢复显示 / set to true to show preprints again */
     showPreprints: false,
     siteUrl: "https://anticipate218.github.io/"
@@ -57,43 +57,49 @@ window.SITE_DATA = {
       scholar: "https://scholar.google.com/citations?user=9DUk4NYAAAAJ&hl=zh-CN",
       github: "https://github.com/anticipate218"
     },
-    typing: {
-      zh: [
-        "让卫星看懂地球 🛰️",
-        "遥感影像解译 · 建筑物提取",
-        "语义分割 · 开放词汇遥感",
-        "大模型智能体 · 表征工程",
-        "开源 · 可复现 · 可验证"
-      ],
-      en: [
-        "Teaching satellites to understand Earth 🛰️",
-        "Remote sensing interpretation · Building extraction",
-        "Semantic segmentation · Open-vocabulary RS",
-        "LLM agents · Representation engineering",
-        "Open · Reproducible · Verifiable"
-      ]
-    },
     intro: {
       zh: [
-        "我在中南大学攻读硕士学位，研究遥感影像解译与计算机视觉。本科毕业于江西师范大学，曾获国家奖学金，入选校十佳大学生。",
-        "当人工标注和模型预测不一致时，哪一个更符合遥感影像？在我的第一作者论文 Contrastive Mask Fidelity（AAAI 2027）中，我们用视觉语言模型判断两种分割掩膜与原图的吻合程度。",
-        "我还参与了建筑物提取（CBRNet）、开放词汇遥感分割数据集构建、工具调用智能体的表征工程（ASA）、知识图谱问答（NeuroSymActive）与混合大模型扩展规律（cMoLLM）的研究。"
+        "我研究如何让计算机读懂遥感影像，重点关注建筑物提取、语义分割与多模态学习。我也参与大语言模型与智能体研究。",
+        "我的第一作者论文 Contrastive Mask Fidelity（AAAI 2027）用视觉语言模型判断人工标注和模型预测哪一个更符合原始影像。"
       ],
       en: [
-        "I'm a master's student at Central South University working on remote sensing and computer vision. I earned my bachelor's degree at Jiangxi Normal University, where I received the National Scholarship and was named one of the Top Ten Undergraduates.",
-        "When a human annotation and a model prediction disagree, which better matches the image? In my first-author paper Contrastive Mask Fidelity (AAAI 2027), we use a vision-language model to evaluate both masks against the original image.",
-        "I also work on building extraction (CBRNet), datasets for open-vocabulary segmentation, representation engineering for tool-calling agents (ASA), knowledge graph question answering (NeuroSymActive), and scaling laws for mixtures of LLMs (cMoLLM)."
+        "I study how computers interpret satellite imagery, with a focus on building extraction, semantic segmentation and multimodal learning. I also work on large language models and agents.",
+        "In my first-author paper Contrastive Mask Fidelity (AAAI 2027), we use a vision-language model to judge whether human annotations or model predictions better match the image."
       ]
-    },
-    interests: [
-      { zh: "遥感影像解译", en: "Remote Sensing Interpretation", icon: "globe" },
-      { zh: "建筑物提取", en: "Building Extraction", icon: "building" },
-      { zh: "语义分割", en: "Semantic Segmentation", icon: "layers" },
-      { zh: "计算机视觉", en: "Computer Vision", icon: "eye" },
-      { zh: "多模态学习", en: "Multimodal Learning", icon: "spark" },
-      { zh: "大模型智能体", en: "LLM Agents", icon: "cpu" }
-    ]
+    }
   },
+
+  // 获奖等级与证书上的个人署名分别记录，按时间倒序展示。
+  awards: [
+    {
+      date: "2026-11",
+      name: { zh: "“华为杯”第二十三届中国研究生数学建模竞赛", en: "23rd China Postgraduate Mathematical Contest in Modeling (Huawei Cup)" },
+      track: { zh: "E 题", en: "Problem E" },
+      prize: { zh: "全国二等奖", en: "National Second Prize" },
+      link: "https://cpipc.acge.org.cn/cw/contestNews/detail/4/2c90801aa1ebb1d901a20c40dbd819ee?page=0"
+    },
+    {
+      date: "2025-11",
+      name: { zh: "第十九届“挑战杯”全国大学生课外学术科技作品竞赛", en: "19th Challenge Cup National College Student Extracurricular Academic Science and Technology Competition" },
+      track: { zh: "“人工智能+”专项赛应用赛，NanoGenius Pro", en: "AI+ Applications · NanoGenius Pro" },
+      prize: { zh: "二等奖", en: "Second Prize" },
+      role: "first"
+    },
+    {
+      date: "2025-04",
+      name: { zh: "第二届高分对地观测应用技术创新大赛", en: "2nd Gaofen Earth Observation Applications and Technology Innovation Competition" },
+      track: { zh: "陆表赛道，基于高分卫星的农作物精细识别", en: "Land surface · Fine-grained crop identification with Gaofen satellite imagery" },
+      prize: { zh: "优胜奖", en: "Merit Award" },
+      role: "leader"
+    },
+    {
+      date: "2025-01",
+      name: { zh: "第六届全球校园人工智能算法精英大赛", en: "6th Global Campus AI Algorithm Elite Competition" },
+      track: { zh: "算法专项赛全国总决赛，数码艺术非命题影像类", en: "National algorithm finals · Digital art, open-theme imagery" },
+      prize: { zh: "三等奖", en: "Third Prize" },
+      role: "first"
+    }
+  ],
 
   scholar: {
     citations: 32,
@@ -129,8 +135,8 @@ window.SITE_DATA = {
       tag: "project",
       hot: true,
       text: {
-        zh: "新项目 PatentFlow AI：从技术主题到可编辑的专利图文初稿，支持检索、附图与 Word / ZIP 导出，欢迎在线体验。",
-        en: "New project: PatentFlow AI turns technical ideas into editable patent drafts, with prior-art research, figures and Word / ZIP export. Try it online."
+        zh: "开源 PatentFlow AI，支持专利检索、草拟申请文件和绘制附图。",
+        en: "Released PatentFlow AI for prior-art searches, patent drafting and technical drawings."
       },
       link: "https://patentflow-ai.patentflow-ai.workers.dev/"
     },
@@ -139,8 +145,8 @@ window.SITE_DATA = {
       tag: "accept",
       hot: true,
       text: {
-        zh: "cMoLLM at Scale：卷积门控混合大模型的水平扩展规律，被 ICML 2026 接收。",
-        en: "cMoLLM at Scale — horizontal scaling laws for convolutionally-gated Mixture-of-LLMs — accepted to ICML 2026."
+        zh: "合作论文 cMoLLM at Scale 获 ICML 2026 录用。",
+        en: "Our paper cMoLLM at Scale was accepted to ICML 2026."
       },
       link: "https://arxiv.org/abs/2607.22577"
     },
@@ -201,6 +207,7 @@ window.SITE_DATA = {
   publications: [
     {
       id: "cmf",
+      art: "pub-cmf.svg",
       title: "Contrastive Mask Fidelity: Reference-Free Auditing of Ground-Truth Masks in Remote Sensing Semantic Segmentation",
       authors: "Shuaishuai Cao, Shuwei Peng, Meng Tang, Min Huang, Youjin Wang, Jie Chen, Jing Ouyang, Zhiwei Zhai",
       venue: "AAAI Conference on Artificial Intelligence",
@@ -225,6 +232,7 @@ window.SITE_DATA = {
     },
     {
       id: "cbrnet",
+      art: "pub-cbrnet.svg",
       title: "CBRNet: Corner-Guided Boundary Refinement Network for High-Precision Building Extraction from Remote Sensing Imagery",
       authors: "M Huang, S Cao, D Zhu, X Liu, J Luo, Y Chen, J Niu, L Zhang, X Huang, et al.",
       venue: "IEEE Transactions on Geoscience and Remote Sensing (TGRS)",
@@ -246,6 +254,7 @@ window.SITE_DATA = {
     },
     {
       id: "cmollm",
+      art: "pub-cmollm.svg",
       title: "cMoLLM at Scale: Horizontal Scaling Laws for Convolutionally-Gated Mixture-of-LLMs",
       authors: "X Yang, Y Wang, M Liu, L Li, S Cao, ZX He, R Dong",
       venue: "Forty-third International Conference on Machine Learning (ICML)",
@@ -357,6 +366,7 @@ window.SITE_DATA = {
     },
     {
       id: "infomamba",
+      art: "pub-infomamba.svg",
       title: "InfoMamba: Recovering Information Lost in Hidden-State Compression",
       authors: "Y Wang, Y Lu, M Xu, S Cao, J Cai, DF Wong, T Fang",
       venue: "Neurocomputing, 135002",
@@ -397,72 +407,136 @@ window.SITE_DATA = {
   /* 开源项目 / Projects —— stars 为静态兜底值，页面会尝试从 GitHub API 实时刷新 */
   projects: [
     {
+      repo: "math-modeling-skill",
+      name: "Math Modeling Skill",
+      topic: "tool",
+      icon: "school",
+      lang: "Python",
+      stars: 62,
+      forks: 2,
+      desc: {
+        zh: "面向国赛、华为杯和美赛的建模助手，帮助参赛者选题、检验模型并核对论文规范。",
+        en: "Guides problem selection, model validation and paper checks for CUMCM, the Huawei Cup and MCM/ICM."
+      }
+    },
+    {
+      repo: "remote-sensing-dataset-factory",
+      name: "Remote Sensing Dataset Factory",
+      topic: "rs",
+      icon: "layers",
+      lang: "Python",
+      stars: 15,
+      forks: 1,
+      desc: {
+        zh: "用 SAM 3 和 PRISM 批量标注 GeoTIFF 影像，生成可用于语义分割训练的遥感数据集。",
+        en: "Turns GeoTIFF imagery into segmentation training sets with batch annotation using SAM 3 and PRISM."
+      }
+    },
+    {
       repo: "PatentFlow-AI",
       name: "PatentFlow AI",
       website: "https://patentflow-ai.patentflow-ai.workers.dev/",
       topic: "llm",
       icon: "doc",
       lang: "TypeScript",
-      stars: 5,
-      forks: 2,
+      stars: 9,
+      forks: 8,
       desc: {
-        zh: "AI 辅助专利工作台：技术交底整理、现有技术检索、图文初稿与 Word / ZIP 导出。",
-        en: "An AI patent workspace for technical disclosures, prior-art research, editable drafts, figures and Word / ZIP export."
+        zh: "根据技术交底检索现有技术，辅助起草可编辑的专利申请文件、绘制附图并导出 Word。",
+        en: "Helps inventors search prior art, draft patent applications, prepare figures and export editable Word files."
       }
     },
     {
-      repo: "remote-sensing-dataset-factory",
-      topic: "rs",
-      lang: "Python",
-      stars: 15,
-      forks: 1,
+      repo: "llm-agent-interview-bank",
+      name: "LLM & Agent Interview Bank",
+      website: "https://anticipate218.github.io/llm-agent-interview-bank/",
+      topic: "llm",
+      icon: "school",
+      lang: "JavaScript",
+      stars: 4,
+      forks: 0,
       desc: {
-        zh: "基于 SAM 3 / PRISM 的开放词汇遥感语义分割数据集工厂，FastAPI + React。",
-        en: "Open-vocabulary remote sensing segmentation dataset factory powered by SAM 3 / PRISM. FastAPI + React."
+        zh: "收录 2,845 道大模型与智能体原创面试题，提供逐题解析、错题回顾和模拟考试。",
+        en: "Offers 2,845 original LLM and agent interview questions in Chinese, with explanations, review and mock exams."
       }
     },
     {
-      repo: "CABNet",
+      repo: "twin-studio",
+      name: "Twin Studio",
+      website: "https://anticipate218.github.io/twin-studio/app/",
       topic: "rs",
-      lang: "Python",
+      icon: "building",
+      lang: "JavaScript",
       stars: 3,
       forks: 0,
       desc: {
-        zh: "面向遥感影像的内容自适应建筑物分割网络。",
-        en: "Content-Adaptive Building Segmentation Network for remote sensing."
+        zh: "结合高斯泼溅与程序化建模，在城市三维场景中核对建筑尺度、立面和材质。",
+        en: "Combines Gaussian splatting and procedural modeling to inspect building dimensions, façades and materials in 3D."
       }
     },
     {
       repo: "HAFRNet",
+      name: "HAFR-Net",
       topic: "rs",
+      icon: "eye",
       lang: "Model",
       stars: 2,
       forks: 0,
       desc: {
-        zh: "恒等初始化细化预训练 Swin-B，用于高分辨率航空影像分割，已发布 LoveDA 权重。",
-        en: "Identity-initialized refinement of a pretrained Swin-B for VHR aerial segmentation; LoveDA weights released."
+        zh: "逐层细化 Swin-B 特征，用于超高分辨率航空影像分割。已发布 LoveDA 模型权重。",
+        en: "Refines Swin-B features for very high resolution aerial image segmentation. Includes a LoveDA checkpoint."
+      }
+    },
+    {
+      repo: "ai-native-effects",
+      name: "AI Native Effects",
+      website: "https://anticipate218.github.io/ai-native-effects/",
+      topic: "tool",
+      icon: "spark",
+      lang: "TypeScript",
+      stars: 1,
+      forks: 0,
+      desc: {
+        zh: "用无依赖、支持无障碍访问的网页动画组件，显示智能体的推理、工具调用和任务进度。",
+        en: "Accessible, dependency-free Web Components that visualize agent reasoning, tool calls and task progress."
+      }
+    },
+    {
+      repo: "dsh-infinite-context",
+      name: "Infinite Context",
+      topic: "llm",
+      icon: "cpu",
+      lang: "JavaScript",
+      stars: 1,
+      forks: 0,
+      desc: {
+        zh: "监测 DeepSeek Harness 的上下文余量，压缩长对话，并在超出窗口时恢复任务。",
+        en: "Tracks available context in DeepSeek Harness, compacts long conversations and recovers from context overflow."
+      }
+    },
+    {
+      repo: "invention-patent-skill",
+      name: "Invention Patent Skill",
+      topic: "tool",
+      icon: "doc",
+      lang: "Python",
+      stars: 1,
+      forks: 0,
+      desc: {
+        zh: "辅助撰写中国发明专利的权利要求书和说明书，检查文件格式与审查意见答复。",
+        en: "Helps draft Chinese patent claims and specifications, check formatting and review responses to office actions."
       }
     },
     {
       repo: "SpecGate",
-      topic: "llm",
+      topic: "rs",
+      icon: "globe",
       lang: "Python",
-      stars: 0,
+      stars: 1,
       forks: 0,
       desc: {
-        zh: "规范引导的模块化推理（投稿中）。",
-        en: "Specification-guided modular inference (under review)."
-      }
-    },
-    {
-      repo: "math-modeling-skill",
-      topic: "llm",
-      lang: "Python",
-      stars: 56,
-      forks: 2,
-      desc: {
-        zh: "面向 AI 助手的数学建模竞赛技能：覆盖国赛、研赛与美赛的选题、建模、检验与论文自检。",
-        en: "A math-modeling contest skill for AI assistants covering CUMCM, the Huawei Cup and MCM/ICM."
+        zh: "根据任务规范为开放词汇遥感分割选择后处理模块，无需重新训练主干网络。",
+        en: "Selects postprocessing modules for open-vocabulary remote sensing segmentation without retraining the backbone."
       }
     }
   ]

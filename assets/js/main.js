@@ -1,7 +1,7 @@
 /*
  * 主逻辑 / Main script
- * 双语切换 · 主题切换 · 打字动画 · 星空背景 · 内容渲染 · GitHub 实时数据
- * i18n · themes · typing effect · starfield · rendering · live GitHub data
+ * 双语切换 · 主题切换 · 论文与项目筛选 · 内容渲染 · GitHub 实时数据
+ * i18n · themes · filters · rendering · live GitHub data
  */
 (function () {
   "use strict";
@@ -24,6 +24,8 @@
     })(),
     themePref: "system",
     pubFilter: "all",
+    repoFilter: "all",
+    reposExpanded: false,
     newsExpanded: false,
     repos: null,          // GitHub API 返回 / live repos
     starsLive: false,
@@ -131,7 +133,6 @@
     state.lang = lang;
     store("site-lang", lang);
     renderAll();
-    restartTyping();
   }
 
   /* ---------------- 主题 / themes ---------------- */
@@ -214,45 +215,13 @@
       if (state.motion) root.removeAttribute("data-motion"); else root.setAttribute("data-motion", "off");
       store("site-motion", state.motion ? "on" : "off");
       toast(t(state.motion ? "motion.on" : "motion.off"));
-      restartTyping();
-      startStars();
     });
-  }
-
-  /* ---------------- 打字动画 / typing effect ---------------- */
-  var typingTimer = null;
-  function restartTyping() {
-    clearTimeout(typingTimer);
-    var node = $("#typing-text");
-    var phrases = L(DATA.profile.typing) || [];
-    if (!phrases.length) return;
-    var reduce = !state.motion || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (reduce) { node.textContent = phrases[0]; return; }
-
-    var p = 0, i = 0, deleting = false;
-    function tick() {
-      var chars = Array.from(phrases[p]);
-      if (!deleting) {
-        i += 1;
-        node.textContent = chars.slice(0, i).join("");
-        if (i >= chars.length) { deleting = true; typingTimer = setTimeout(tick, 1900); return; }
-        typingTimer = setTimeout(tick, state.lang === "zh" ? 110 : 55);
-      } else {
-        i -= 1;
-        node.textContent = chars.slice(0, i).join("");
-        if (i <= 0) { deleting = false; p = (p + 1) % phrases.length; typingTimer = setTimeout(tick, 380); return; }
-        typingTimer = setTimeout(tick, state.lang === "zh" ? 45 : 22);
-      }
-    }
-    node.textContent = "";
-    tick();
   }
 
   /* ---------------- 首屏内容 / hero ---------------- */
   function renderHero() {
-    $("#intro").innerHTML = L(DATA.profile.intro).map(function (p) { return "<p>" + escapeHTML(p) + "</p>"; }).join("");
-    $("#interests").innerHTML = DATA.profile.interests.map(function (it) {
-      return '<li class="chip">' + icon(it.icon) + "<span>" + escapeHTML(L(it)) + "</span></li>";
+    $("#intro").innerHTML = L(DATA.profile.intro).map(function (p) {
+      return "<p>" + escapeHTML(p).replace(/Contrastive Mask Fidelity(（AAAI 2027）| \(AAAI 2027\))/, '<a href="#publications">$&</a>') + "</p>";
     }).join("");
 
     var eduHost = $("#edu-list");
@@ -260,7 +229,7 @@
     if (eduHost && edu.length) {
       eduHost.innerHTML = edu.map(function (e) {
         var honors = (e.honors || []).map(function (h) {
-          return '<span class="edu__honor">🏅 ' + escapeHTML(L(h)) + "</span>";
+          return '<span class="edu__honor">' + escapeHTML(L(h)) + "</span>";
         }).join("");
         return '<span class="edu__item' + (e.current ? " is-current" : "") + '">' +
           '<span class="edu__school">' + escapeHTML(L(e.school)) + "</span>" +
@@ -276,7 +245,7 @@
       row.hidden = false;
       var a = $("#link-email");
       a.href = "mailto:" + email;
-      a.textContent = email;
+      $("span", a).textContent = email;
     } else {
       row.hidden = true;
     }
@@ -289,7 +258,7 @@
   }
 
   /* ---------------- 动态 / news ---------------- */
-  var NEWS_VISIBLE = 5;
+  var NEWS_VISIBLE = 3;
   /* 预印本暂时隐藏；data.js 中 meta.showPreprints 设为 true 即恢复 / preprints stay hidden until meta.showPreprints is true */
   var SHOW_PREPRINTS = !!(DATA.meta && DATA.meta.showPreprints);
 
@@ -297,17 +266,32 @@
     return DATA.news.filter(function (n) { return !n.hidden && (SHOW_PREPRINTS || n.tag !== "arxiv"); });
   }
 
+  function outbound(url, label) {
+    return '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener">' + label + '</a>';
+  }
+
+  function renderAwards() {
+    $("#awards-list").innerHTML = DATA.awards.map(function (a) {
+      var title = escapeHTML(L(a.name));
+      return '<li><time datetime="' + a.date + '">' + formatNews(a.date) + '</time>' +
+        '<div><h3>' + (a.link ? outbound(a.link, title + ' ↗') : title) + '</h3>' +
+        '<p>' + escapeHTML(L(a.track)) + '</p></div>' +
+        '<div class="prize"><b>' + escapeHTML(L(a.prize)) + '</b>' +
+        (a.role ? '<span>' + escapeHTML(t("awards." + a.role)) + '</span>' : '') +
+        '</div></li>';
+    }).join("");
+  }
+
   function renderNews() {
     var items = visibleNews();
-    var hotLabel = escapeHTML(t("news.hot"));
     $("#news-list").innerHTML = items.map(function (n, idx) {
       var text = escapeHTML(L(n.text));
-      var body = n.link ? '<a href="' + escapeHTML(n.link) + '" target="_blank" rel="noopener">' + text + "</a>" : text;
-      var hot = n.hot ? '<span class="hot-mark" role="img" aria-label="' + hotLabel + '" title="' + hotLabel + '">🔥</span>' : "";
-      return "<li" + (n.hot ? ' class="is-hot"' : "") + ' style="--i:' + idx + '"' + (idx >= NEWS_VISIBLE && !state.newsExpanded ? " hidden" : "") + ">" +
-        '<div class="when">' + hot + '<time datetime="' + escapeHTML(n.date) + '">' + escapeHTML(formatNews(n.date)) + "</time>" +
-        '<span class="badge badge--' + escapeHTML(n.tag) + '">' + escapeHTML(t("news.tag." + n.tag)) + "</span></div>" +
-        "<p>" + body + "</p></li>";
+      var body = n.link ? outbound(n.link, text + ' <span aria-hidden="true">↗</span>') : text;
+      var hot = n.hot ? '<span class="hot-mark" role="img" aria-label="' + escapeHTML(t("news.hot")) + '">🔥</span>' : "";
+      return "<li" + (idx >= NEWS_VISIBLE && !state.newsExpanded ? " hidden" : "") + ">" +
+        '<time datetime="' + n.date + '">' + formatNews(n.date) + '</time>' +
+        '<span class="category ' + n.tag + '">' + escapeHTML(t("news.tag." + n.tag)) + '</span>' +
+        '<p>' + hot + body + '</p></li>';
     }).join("");
     var more = $("#news-more");
     more.hidden = items.length <= NEWS_VISIBLE;
@@ -346,7 +330,7 @@
     $("#pub-filters").innerHTML = TOPICS.map(function (topic) {
       var n = topic === "all" ? pubs.length : pubs.filter(function (p) { return p.topic === topic; }).length;
       var active = state.pubFilter === topic;
-      return '<button class="chip-btn' + (active ? " is-active" : "") + '" type="button" role="tab" aria-selected="' + active +
+      return '<button class="chip-btn' + (active ? " is-active" : "") + '" type="button" aria-pressed="' + active +
         '" data-filter="' + topic + '">' + escapeHTML(t("pubs.filter." + topic)) + '<span class="count">' + n + "</span></button>";
     }).join("");
   }
@@ -407,34 +391,40 @@
       if (lk.scholar) links += '<a href="' + escapeHTML(lk.scholar) + '" target="_blank" rel="noopener">' + icon("scholar") + "Scholar</a>";
       links += '<button type="button" class="bib-toggle" aria-expanded="false" aria-controls="bib-' + escapeHTML(p.id) + '">' + icon("quote") + escapeHTML(t("pubs.bibtex")) + "</button>";
       var cites = typeof p.citations === "number" ? '<span class="pub__cites">' + escapeHTML(t("pubs.cited")) + " <b>" + p.citations + "</b></span>" : "";
-      var badges = "";
-      if (p.level) badges += '<span class="badge badge--tier">' + escapeHTML(levelText(p.level)) + "</span>";
-      if (p.selected) badges += '<span class="badge badge--selected">★ ' + escapeHTML(t("pubs.selected")) + "</span>";
-      if (p.firstAuthor) badges += '<span class="badge badge--first">' + escapeHTML(t("selected.firstAuthor")) + "</span>";
-      badges += '<span class="pub__year">' + escapeHTML(String(p.year)) + "</span>";
-      return '<li class="pub-item" style="--i:' + idx + '">' +
-        '<article class="pub' + (p.selected ? " is-selected" : "") + '" data-id="' + escapeHTML(p.id) + '">' +
-        '<div class="pub__venue is-' + escapeHTML(p.type) + (String(p.venueShort || "").length > 10 ? " is-long" : "") + '">' + escapeHTML(p.venueShort) + "<small>" + escapeHTML(t("pubs.type." + p.type)) + "</small></div>" +
-        '<div class="pub__body">' +
-        '<div class="pub__badges">' + badges + "</div>" +
-        '<h3 class="pub__title">' + escapeHTML(p.title) + "</h3>" +
-        '<p class="pub__authors">' + highlightAuthors(p.authors) + "</p>" +
-        '<p class="pub__where">' + escapeHTML(p.venue) + ", " + p.year + (p.status ? " · " + escapeHTML(L(p.status)) : "") + "</p>" +
-        (p.summary ? '<p class="pub__summary">' + escapeHTML(L(p.summary)) + "</p>" : "") +
-        (p.note ? '<p class="pub__note">' + escapeHTML(L(p.note)) + "</p>" : "") +
-        '<div class="pub__links">' + links + cites + "</div>" +
-        '<pre class="bibtex mono" id="bib-' + escapeHTML(p.id) + '" hidden>' + escapeHTML(bibtexFor(p)) + "</pre>" +
-        "</div></article></li>";
+      var venue = p.venueShort + (p.venueShort.includes(String(p.year)) ? "" : " " + p.year);
+      var badges = '<strong class="pub__venue" title="' + escapeHTML(p.venue) + '">' + escapeHTML(venue) + '</strong>';
+      if (p.level) badges += '<span class="tier">' + escapeHTML(levelText(p.level)) + '</span>';
+      if (p.firstAuthor) badges += '<span class="badge--first">' + escapeHTML(t("selected.firstAuthor")) + '</span>';
+      if (p.status) badges += '<span class="pub__status">' + escapeHTML(L(p.status)) + '</span>';
+      var title = escapeHTML(p.title);
+      return '<li><article class="pub" data-id="' + escapeHTML(p.id) + '">' +
+        (p.art ? '<img class="pub__art" alt="" loading="lazy" width="360" height="240" src="assets/img/' + escapeHTML(p.art) + '">' : '') +
+        '<div class="pub__body"><div class="pub__badges">' + badges + '</div>' +
+        '<h3 class="pub__title">' + (lk.arxiv || lk.scholar ? outbound(lk.arxiv || lk.scholar, title) : title) + '</h3>' +
+        '<p class="pub__authors">' + highlightAuthors(p.authors) + '</p>' +
+        '<p class="pub__where">' + escapeHTML(p.venue) + ', ' + p.year + '</p>' +
+        (p.summary ? '<p class="pub__summary">' + escapeHTML(L(p.summary)) + '</p>' : '') +
+        (p.note ? '<p class="pub__note">' + escapeHTML(L(p.note)) + '</p>' : '') +
+        '<div class="pub__links">' + links + cites + '</div>' +
+        '<pre class="bibtex mono" id="bib-' + escapeHTML(p.id) + '" hidden>' + escapeHTML(bibtexFor(p)) + '</pre>' +
+        '</div></article></li>';
     }).join("") + "</ol>";
   }
 
   function setupPubs() {
+    $("#intro").addEventListener("click", function (e) {
+      if (!e.target.closest('a[href="#publications"]')) return;
+      state.pubFilter = "all";
+      renderPubFilters();
+      renderPubs();
+    });
     $("#pub-filters").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-filter]");
       if (!btn) return;
       state.pubFilter = btn.getAttribute("data-filter");
       renderPubFilters();
       renderPubs();
+      $('#pub-filters [aria-pressed="true"]').focus({ preventScroll: true });
     });
     $("#pub-list").addEventListener("click", function (e) {
       var btn = e.target.closest(".bib-toggle");
@@ -451,14 +441,9 @@
 
   /* ---------------- 项目 / repositories ---------------- */
   var LANG_COLORS = {
-    Python: "#3572A5", JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", "C++": "#f34b7d",
+    Vue: "#41b883", Python: "#3572A5", JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", "C++": "#f34b7d",
     Jupyter: "#DA5B0B", "Jupyter Notebook": "#DA5B0B", Shell: "#89e051", CSS: "#563d7c", Go: "#00ADD8", Rust: "#dea584",
     Dataset: "#8b8bd8", Model: "#c678dd", Other: "#8b949e"
-  };
-
-  var REPO_ART = {
-    rs: '<svg class="repo__art" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-satellite"/></svg>',
-    llm: '<svg class="repo__art" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cpu"/></svg>'
   };
 
   function repoLive(name) {
@@ -480,43 +465,67 @@
     };
   }
 
+  function projectMatches(p, filter) {
+    if (filter === "demos") return !!p.website;
+    return filter === "all" || p.topic === filter;
+  }
+
+  function renderRepoFilters() {
+    $("#project-filters").innerHTML = ["all", "rs", "llm", "tool", "demos"].map(function (key) {
+      var count = DATA.projects.filter(function (p) { return projectMatches(p, key); }).length;
+      var label = t(key === "all" ? "pubs.filter.all" : "projects." + key);
+      return count ? '<button class="chip-btn" type="button" data-filter="' + key + '" aria-pressed="' +
+        (state.repoFilter === key) + '">' + escapeHTML(label) + '<span class="count">' + count + '</span></button>' : "";
+    }).join("");
+  }
+
   function renderRepos() {
-    var items = DATA.projects.map(function (p) { return { p: p, s: repoStats(p) }; });
+    var limit = 6;
+    var items = DATA.projects.filter(function (p) {
+      return projectMatches(p, state.repoFilter);
+    }).map(function (p) { return { p: p, s: repoStats(p) }; });
     items.sort(function (a, b) {
       return b.s.stars - a.s.stars || b.s.forks - a.s.forks || a.p.repo.localeCompare(b.p.repo);
     });
-    var starWord = t("projects.stars");
-    var forkWord = t("projects.forks");
-    $("#repo-grid").innerHTML = items.map(function (item, idx) {
+    var more = $("#project-more");
+    more.hidden = items.length <= limit;
+    more.textContent = state.reposExpanded ? t("projects.less") : t("projects.more") + " (" + items.length + ")";
+    more.setAttribute("aria-expanded", String(state.reposExpanded));
+    if (!state.reposExpanded) items = items.slice(0, limit);
+    $("#repo-grid").innerHTML = items.map(function (item) {
       var p = item.p;
       var s = item.s;
-      var color = LANG_COLORS[s.lang] || LANG_COLORS.Other;
-      var name = escapeHTML(p.name || p.repo);
-      var opening = p.website
-        ? '<article class="repo repo--website" data-repo="' + escapeHTML(p.repo) + '" style="--i:' + idx + '">'
-        : '<a class="repo" data-repo="' + escapeHTML(p.repo) + '" href="' + escapeHTML(s.url) + '" target="_blank" rel="noopener" style="--i:' + idx + '">';
-      var heading = p.website
-        ? '<span class="repo__category">' + icon("spark") + escapeHTML(t("projects.app")) + '</span>' +
-          '<h3 class="repo__name"><a href="' + escapeHTML(p.website) + '" target="_blank" rel="noopener">' + name + '</a></h3>'
-        : '<span class="repo__name">' + icon("repo") + name + '</span>';
-      var actions = p.website
-        ? '<div class="repo__actions"><a class="repo__demo" href="' + escapeHTML(p.website) + '" target="_blank" rel="noopener">' +
-          icon("arrow") + escapeHTML(t("projects.demo")) + '</a><a href="' + escapeHTML(s.url) + '" target="_blank" rel="noopener">' +
-          icon("github") + escapeHTML(t("projects.code")) + '</a></div>'
-        : "";
-      return opening +
-        (p.icon ? icon(p.icon, "repo__art") : (REPO_ART[p.topic] || "")) +
-        heading +
-        '<p class="repo__desc">' + escapeHTML(L(p.desc)) + "</p>" +
-        actions +
-        '<span class="repo__foot">' +
-        '<span class="lang"><i class="lang-dot" style="background:' + color + '"></i>' + escapeHTML(s.lang) + "</span>" +
-        '<span class="stars" title="' + escapeHTML(s.stars + " " + starWord) + '">' + icon("star") + "<b>" + s.stars + '</b><span class="sr-only"> ' + escapeHTML(starWord) + "</span></span>" +
-        '<span class="forks" title="' + escapeHTML(s.forks + " " + forkWord) + '">' + icon("fork") + "<b>" + s.forks + '</b><span class="sr-only"> ' + escapeHTML(forkWord) + "</span></span>" +
-        "</span>" + (p.website ? "</article>" : "</a>");
+      var stats = ["stars", "forks"].map(function (key) {
+        return '<span class="' + key + '">' + icon(key === "stars" ? "star" : "fork") + s[key] +
+          '<span class="sr-only">' + t("projects." + key) + '</span></span>';
+      }).join("");
+      return '<article class="repo" data-repo="' + escapeHTML(p.repo) + '" data-topic="' + p.topic + '">' +
+        '<div class="repo__top"><span class="repo__icon">' + icon(p.icon || "repo") + '</span>' +
+        '<span class="lang"><i style="background:' + (LANG_COLORS[s.lang] || LANG_COLORS.Other) + '"></i>' +
+        escapeHTML(s.lang) + '</span>' + stats + '</div>' +
+        '<h3>' + outbound(s.url, escapeHTML(p.name || p.repo)) + '</h3>' +
+        '<p>' + escapeHTML(L(p.desc)) + '</p>' +
+        '<div class="repo__actions">' + outbound(s.url, icon("github") + t("projects.code")) +
+        (p.website ? outbound(p.website, t("projects.demo") + icon("arrow")) : "") + '</div></article>';
     }).join("");
-    var src = $("#stars-source");
-    src.textContent = t(state.starsLive ? "projects.live" : "projects.cached");
+    $("#stars-source").textContent = "GitHub · " + t(state.starsLive ? "projects.live" : "projects.cached");
+  }
+
+  function setupProjects() {
+    $("#project-filters").addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-filter]");
+      if (!btn) return;
+      state.repoFilter = btn.dataset.filter;
+      state.reposExpanded = false;
+      renderRepoFilters();
+      renderRepos();
+      $('#project-filters [aria-pressed="true"]').focus({ preventScroll: true });
+    });
+    $("#project-more").addEventListener("click", function () {
+      state.reposExpanded = !state.reposExpanded;
+      renderRepos();
+      if (!state.reposExpanded) $("#projects").scrollIntoView();
+    });
   }
 
   function refreshStars() {
@@ -528,7 +537,7 @@
   }
 
   function fetchRepos() {
-    var cacheKey = "gh-repos-" + GH_USER;
+    var cacheKey = "gh-repos-v2-" + GH_USER;
     try {
       var cached = JSON.parse(load(cacheKey) || "null");
       if (cached && Date.now() - cached.at < CACHE_TTL && Array.isArray(cached.repos)) {
@@ -538,13 +547,19 @@
       }
     } catch (e) { /* ignore broken cache */ }
     if (typeof window.fetch !== "function") return Promise.reject(new Error("fetch unavailable"));
-    return fetch("https://api.github.com/users/" + GH_USER + "/repos?per_page=100&type=owner&sort=updated", {
-      headers: { Accept: "application/vnd.github+json" }
-    }).then(function (res) {
-      if (!res.ok) throw new Error("GitHub API " + res.status);
-      return res.json();
-    }).then(function (repos) {
-      state.repos = repos.map(function (r) {
+    async function getAllRepos() {
+      var list = [];
+      for (var page = 1; ; page++) {
+        var res = await fetch("https://api.github.com/users/" + GH_USER + "/repos?per_page=100&type=owner&sort=full_name&page=" + page,
+          { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error("GitHub API " + res.status);
+        var batch = await res.json();
+        list = list.concat(batch);
+        if (batch.length < 100) return list;
+      }
+    }
+    return getAllRepos().then(function (repos) {
+      state.repos = repos.filter(function (r) {return !r.fork;}).map(function (r) {
         return { name: r.name, html_url: r.html_url, stargazers_count: r.stargazers_count, forks_count: r.forks_count, language: r.language, fork: r.fork };
       });
       state.starsLive = true;
@@ -612,28 +627,6 @@
     });
   }
 
-  function setupActivityTabs() {
-    var tabs = [$("#tab-live"), $("#tab-metrics")];
-    var panels = [$("#iso-live"), $("#iso-metrics")];
-    var metricsLoaded = false;
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () {
-        tabs.forEach(function (x, j) {
-          x.classList.toggle("is-active", i === j);
-          x.setAttribute("aria-selected", String(i === j));
-          panels[j].hidden = i !== j;
-        });
-        if (i === 1 && !metricsLoaded) {
-          metricsLoaded = true;
-          var img = $("#metrics-img");
-          img.onerror = function () { img.hidden = true; $("#metrics-missing").hidden = false; };
-          img.onload = function () { img.hidden = false; $("#metrics-missing").hidden = true; };
-          img.src = "metrics/isocalendar.svg?v=" + DATA.meta.syncedAt;
-        }
-      });
-    });
-  }
-
   function shortTitle(title) {
     var head = title.split(":")[0].trim();
     return head.length <= 24 ? head : head.slice(0, 23) + "…";
@@ -641,7 +634,7 @@
 
   function renderCharts() {
     var pubs = visiblePubs();
-    var bars = pubs.filter(function (p) { return (p.citations || 0) > 0; })
+    var bars = pubs.filter(function (p) { return typeof p.citations === "number"; })
       .sort(function (a, b) { return b.citations - a.citations; })
       .map(function (p) { return { label: shortTitle(p.title), full: p.title, value: p.citations }; });
     Viz.renderBars($("#viz-citations"), bars, { label: t("activity.citations") });
@@ -670,143 +663,6 @@
     Viz.renderDonut($("#viz-langs"), langs, { centerValue: repoCount, centerLabel: "repos", label: t("activity.languages") });
   }
 
-  /* ---------------- 星空背景 / starfield ---------------- */
-  var particlesContainer = null;
-  var particlesGen = 0;
-  var fallback = { raf: 0, running: false };
-
-  function starColors() {
-    return { star: Viz.cssVar("--star") || "#dbe9ff", link: Viz.cssVar("--star-link") || "#5aa9ff" };
-  }
-
-  function stopStars() {
-    particlesGen += 1;
-    if (particlesContainer) {
-      try { particlesContainer.destroy(); } catch (e) { /* ignore */ }
-      particlesContainer = null;
-    }
-    cancelAnimationFrame(fallback.raf);
-    fallback.running = false;
-  }
-
-  function startStars() {
-    stopStars();
-    var light = ["daylight", "paper"].indexOf(root.getAttribute("data-theme")) !== -1;
-    var c = starColors();
-    if (window.tsParticles && typeof window.tsParticles.load === "function") {
-      var gen = particlesGen;
-      $("#starfield-fallback").hidden = true;
-      window.tsParticles.load({
-        id: "tsparticles",
-        options: {
-          fullScreen: { enable: false },
-          background: { color: { value: "transparent" } },
-          fpsLimit: 60,
-          detectRetina: true,
-          pauseOnBlur: true,
-          pauseOnOutsideViewport: true,
-          particles: {
-            number: { value: light ? 70 : 140, density: { enable: true, width: 1400, height: 900 } },
-            color: { value: [c.star, c.link] },
-            shape: { type: "circle" },
-            opacity: {
-              value: { min: 0.15, max: light ? 0.55 : 0.95 },
-              animation: { enable: state.motion, speed: 0.6, sync: false, startValue: "random" }
-            },
-            size: { value: { min: 0.4, max: light ? 1.8 : 1.6 } },
-            move: { enable: state.motion, speed: 0.12, direction: "none", random: true, straight: false, outModes: { default: "out" } },
-            links: { enable: true, distance: 110, color: c.link, opacity: light ? 0.08 : 0.12, width: 0.6 }
-          },
-          interactivity: {
-            detectsOn: "window",
-            events: { onHover: { enable: state.motion, mode: "grab" }, resize: { enable: true } },
-            modes: { grab: { distance: 150, links: { opacity: light ? 0.25 : 0.35 } } }
-          }
-        }
-      }).then(function (container) {
-        if (gen !== particlesGen) { try { container.destroy(); } catch (e) { /* ignore */ } return; }
-        particlesContainer = container;
-      }).catch(function () { if (gen === particlesGen) startFallback(); });
-    } else {
-      startFallback();
-    }
-  }
-
-  /* 无 CDN 时的轻量星空 / lightweight canvas fallback when the CDN is unavailable */
-  function startFallback() {
-    var canvas = $("#starfield-fallback");
-    canvas.hidden = false;
-    var ctx = canvas.getContext("2d");
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var stars = [], shooting = null, c = starColors();
-    var light = ["daylight", "paper"].indexOf(root.getAttribute("data-theme")) !== -1;
-
-    function resize() {
-      canvas.width = Math.floor(innerWidth * dpr);
-      canvas.height = Math.floor(innerHeight * dpr);
-      var n = Math.round((innerWidth * innerHeight) / (light ? 16000 : 9000));
-      stars = [];
-      for (var i = 0; i < n; i++) {
-        stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: (Math.random() * 1.2 + 0.3) * dpr, p: Math.random() * Math.PI * 2, s: 0.5 + Math.random() * 1.5 });
-      }
-    }
-    function frame(time) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = c.star;
-      for (var i = 0; i < stars.length; i++) {
-        var st = stars[i];
-        ctx.globalAlpha = (light ? 0.35 : 0.55) + Math.sin(st.p + time * 0.001 * st.s) * (light ? 0.2 : 0.4);
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (state.motion) {
-        if (!shooting && Math.random() < 0.003) {
-          shooting = { x: Math.random() * canvas.width * 0.7, y: Math.random() * canvas.height * 0.4, life: 1 };
-        }
-        if (shooting) {
-          ctx.globalAlpha = shooting.life;
-          ctx.strokeStyle = c.link;
-          ctx.lineWidth = 1.2 * dpr;
-          ctx.beginPath();
-          ctx.moveTo(shooting.x, shooting.y);
-          ctx.lineTo(shooting.x - 80 * dpr, shooting.y - 30 * dpr);
-          ctx.stroke();
-          shooting.x += 9 * dpr; shooting.y += 3.4 * dpr; shooting.life -= 0.02;
-          if (shooting.life <= 0) shooting = null;
-        }
-      }
-      ctx.globalAlpha = 1;
-      if (state.motion) fallback.raf = requestAnimationFrame(frame);
-    }
-    resize();
-    if (!fallback.bound) {
-      fallback.bound = true;
-      window.addEventListener("resize", function () { if (fallback.running) { stopStars(); startFallback(); } });
-    }
-    fallback.running = true;
-    frame(0);
-    if (state.motion) fallback.raf = requestAnimationFrame(frame);
-  }
-
-  function initStarsWhenReady() {
-    var script = document.getElementById("tsparticles-lib");
-    var started = false;
-    function go() { if (!started) { started = true; startStars(); } }
-    if (window.tsParticles) { go(); return; }
-    if (script) {
-      script.addEventListener("load", go);
-      script.addEventListener("error", go);
-    }
-    /* CDN 太慢时先用后备星空 / don't wait forever on a slow CDN */
-    setTimeout(function () {
-      if (!started) { started = true; startFallback(); }
-      else if (!particlesContainer && window.tsParticles && !fallback.running) startStars();
-    }, 4000);
-    /* 如果后备已启动、tsParticles 稍后到达，则切换 / upgrade when the library arrives late */
-    if (script) script.addEventListener("load", function () { if (fallback.running) startStars(); });
-  }
-
   /* ---------------- 导航 / navigation ---------------- */
   function setupNav() {
     var toggle = $("#nav-toggle");
@@ -830,32 +686,27 @@
     /* 滚动高亮 / scroll spy */
     if ("IntersectionObserver" in window) {
       var links = $all(".nav a");
-      var map = {};
-      links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
-      var spy = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            var id = entry.target.id;
-            links.forEach(function (a) { a.classList.toggle("is-current", a === map[id]); });
-          }
+      var sections = links.map(function (a) { return $(a.hash); });
+      var ticking = false;
+      function markCurrent() {
+        var current = 0;
+        sections.forEach(function (section, index) {
+          if (section.getBoundingClientRect().top <= 122) current = index;
         });
-      }, { rootMargin: "-45% 0px -50% 0px" });
-      ["about", "news", "publications", "projects", "activity"].forEach(function (id) {
-        var node = document.getElementById(id);
-        if (node) spy.observe(node);
-      });
-
-      /* 入场动画 / reveal on scroll */
-      var revealer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) { entry.target.classList.add("is-visible"); revealer.unobserve(entry.target); }
+        links.forEach(function (a, index) {
+          a.classList.toggle("is-current", current === index);
+          if (current === index) a.setAttribute("aria-current", "location");
+          else a.removeAttribute("aria-current");
         });
-      }, { rootMargin: "0px 0px -8% 0px" });
-      $all(".content > .section").forEach(function (node, i) {
-        if (i === 0) return; // 首屏直接显示 / hero is visible immediately
-        node.classList.add("reveal");
-        revealer.observe(node);
-      });
+        ticking = false;
+      }
+      function update() {
+        if (!ticking) { ticking = true; requestAnimationFrame(markCurrent); }
+      }
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      if (window.ResizeObserver) new ResizeObserver(update).observe($("#main"));
+      markCurrent();
 
       /* 日历进入视口时再播放生长动画 / animate the calendar when it scrolls into view */
       var activityPlayed = false;
@@ -875,27 +726,14 @@
     applyStaticI18n();
     renderHero();
     renderNews();
+    renderAwards();
+    renderRepoFilters();
     renderPubFilters();
     renderPubs();
     renderRepos();
     refreshStars();
     renderActivity(false);
     renderCharts();
-  }
-
-  /* ---------------- 进入动画 / page-load entrance ---------------- */
-  function playEntrance() {
-    var reduce = !state.motion || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if (reduce || !document.body) return;
-    root.classList.add("is-entering");
-    var bar = document.createElement("div");
-    bar.className = "load-bar";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
-    function dropBar() { if (bar.parentNode) bar.parentNode.removeChild(bar); }
-    bar.addEventListener("animationend", dropBar);
-    window.setTimeout(dropBar, 2400);
-    window.setTimeout(function () { root.classList.remove("is-entering"); }, 2600);
   }
 
   function init() {
@@ -908,11 +746,9 @@
     });
 
     renderAll();
-    playEntrance();
-    restartTyping();
     setupThemePicker();
     setupPubs();
-    setupActivityTabs();
+    setupProjects();
     setupNav();
 
     $("#lang-toggle").addEventListener("click", function () { setLang(state.lang === "zh" ? "en" : "zh"); });
@@ -930,15 +766,7 @@
       renderActivity(rect.top < innerHeight && rect.bottom > 0);
     }).catch(function () { state.contribError = true; renderActivity(false); });
 
-    initStarsWhenReady();
-
-    /* 主题切换时重建星空 / rebuild stars on theme change */
-    var observer = new MutationObserver(function (muts) {
-      muts.forEach(function (m) { if (m.attributeName === "data-theme") startStars(); });
-    });
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  init();
 })();

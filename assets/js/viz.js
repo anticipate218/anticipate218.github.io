@@ -157,7 +157,7 @@
         "data-date": c.d.date,
         "data-count": String(c.d.count)
       }, root);
-      if (animate) g.style.animationDelay = (c.w * 14 + c.r * 6) + "ms";
+      if (animate) g.style.animationDelay = (c.w * 7 + c.r * 5) + "ms";
 
       function pts(arr) { return arr.map(function (p) { return p[0].toFixed(2) + "," + p[1].toFixed(2); }).join(" "); }
       el("polygon", { points: pts(left), fill: shade(col, 0.72) }, g);
@@ -225,7 +225,7 @@
       var trackW = W - labelW - valueW - 8;
       el("rect", { class: "track", x: labelW, y: y + 7, width: trackW, height: 16, rx: 5 }, g);
       var fill = el("rect", { class: "fill", x: labelW, y: y + 7, width: 0, height: 16, rx: 5, fill: "url(#barGrad)" }, g);
-      var target = Math.max(4, trackW * item.value / max);
+      var target = item.value ? Math.max(4, trackW * item.value / max) : 0;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { fill.setAttribute("width", target.toFixed(1)); });
       });

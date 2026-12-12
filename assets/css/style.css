@@ -373,6 +373,7 @@ p { margin: 0 0 .8em; }
 .profile__meta .edu__honors { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; overflow: visible; white-space: normal; }
 .profile__meta .edu__honor {
   display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+  max-width: 100%; white-space: normal; text-wrap: balance;
   font-size: .72rem; font-weight: 600; line-height: 1.6; color: var(--text);
   background: var(--chip); border: 1px solid var(--chip-border);
 }
@@ -391,7 +392,8 @@ p { margin: 0 0 .8em; }
 .stat dt { font-size: .74rem; color: var(--muted); letter-spacing: .02em; }
 .stat dd { margin: 2px 0 0; font-size: 1.35rem; font-weight: 800; color: var(--text-strong); font-variant-numeric: tabular-nums; }
 .profile__sync { font-size: .74rem; color: var(--faint); margin-bottom: 16px; }
-.profile__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.profile__actions { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
+.profile__actions .btn { padding-inline: 8px; font-size: .84rem; }
 
 /* 矮屏桌面：压缩侧栏 / short desktop viewports: compact the sticky sidebar so it fits without inner scrolling */
 @media (min-width: 961px) and (max-height: 960px) {
@@ -563,7 +565,7 @@ p { margin: 0 0 .8em; }
 .pub__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 .pub__year { margin-left: auto; font-size: .76rem; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
 .badge--tier { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); border-color: transparent; }
-.badge--selected { background: color-mix(in srgb, #f2b632 18%, transparent); color: var(--text-strong); border-color: color-mix(in srgb, #f2b632 55%, transparent); }
+.badge--selected, .badge--award { background: color-mix(in srgb, #f2b632 18%, transparent); color: var(--text-strong); border-color: color-mix(in srgb, #f2b632 55%, transparent); }
 .pub__venue {
   align-self: start;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -805,8 +807,8 @@ p { margin: 0 0 .8em; }
   .profile__name { justify-content: center; flex-direction: column; align-items: center; }
   .profile__meta { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, 1fr); }
-  .profile__actions { grid-template-columns: 1fr 1fr; }
-  .pub { grid-template-columns: 1fr; gap: 10px; padding: 14px 4px; }
+  .profile__actions { grid-template-columns: 3fr 2fr; }
+  .pub { grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .pub__venue { flex-direction: row; min-height: 0; justify-self: start; padding: 4px 10px; gap: 6px; }
   .viz-grid { grid-template-columns: 1fr; }
   .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

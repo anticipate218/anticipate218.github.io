@@ -352,7 +352,7 @@
   }
 
   function highlightAuthors(authors) {
-    return escapeHTML(authors).replace(/\bS Cao\b/g, "<strong>S Cao</strong>");
+    return escapeHTML(authors).replace(/\b(?:S|Shuaishuai) Cao\b/g, "<strong>$&</strong>");
   }
 
   function bibtexFor(p) {
@@ -362,8 +362,11 @@
     var names = authorList.filter(function (a) { return !/et al\.?|\.\.\./i.test(a); }).map(function (a) {
       var parts = a.split(/\s+/);
       var last = parts.pop();
-      var initials = parts.join(" ").split("").filter(function (ch) { return /[A-Za-z]/.test(ch); }).map(function (ch) { return ch + "."; }).join(" ");
-      return last + ", " + initials;
+      var given = parts.join(" ");
+      if (/^[A-Z. ]+$/.test(given)) {
+        given = given.replace(/[^A-Z]/g, "").split("").map(function (ch) { return ch + "."; }).join(" ");
+      }
+      return last + ", " + given;
     });
     if (hasEtAl) names.push("others");
     var key = surname(authorList[0]).toLowerCase() + p.year + p.title.split(/[\s:]+/)[0].toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -373,6 +376,7 @@
     lines.push("  author    = {" + names.join(" and ") + "},");
     if (type === "article") lines.push("  journal   = {" + p.venue.replace(/,\s*\d+$/, "") + "},");
     if (type === "inproceedings") lines.push("  booktitle = {" + p.venue + "},");
+    if (p.status) lines.push("  note      = {" + p.status.en + "},");
     if (type === "misc") {
       var m = /arXiv:(\d{4}\.\d{4,5})/.exec(p.venue);
       if (m) {
@@ -402,7 +406,7 @@
       if (lk.code) links += '<a href="' + escapeHTML(lk.code) + '" target="_blank" rel="noopener">' + icon("github") + "Code</a>";
       if (lk.scholar) links += '<a href="' + escapeHTML(lk.scholar) + '" target="_blank" rel="noopener">' + icon("scholar") + "Scholar</a>";
       links += '<button type="button" class="bib-toggle" aria-expanded="false" aria-controls="bib-' + escapeHTML(p.id) + '">' + icon("quote") + escapeHTML(t("pubs.bibtex")) + "</button>";
-      var cites = '<span class="pub__cites">' + escapeHTML(t("pubs.cited")) + " <b>" + (p.citations || 0) + "</b></span>";
+      var cites = typeof p.citations === "number" ? '<span class="pub__cites">' + escapeHTML(t("pubs.cited")) + " <b>" + p.citations + "</b></span>" : "";
       var badges = "";
       if (p.level) badges += '<span class="badge badge--tier">' + escapeHTML(levelText(p.level)) + "</span>";
       if (p.selected) badges += '<span class="badge badge--selected">★ ' + escapeHTML(t("pubs.selected")) + "</span>";
@@ -415,7 +419,7 @@
         '<div class="pub__badges">' + badges + "</div>" +
         '<h3 class="pub__title">' + escapeHTML(p.title) + "</h3>" +
         '<p class="pub__authors">' + highlightAuthors(p.authors) + "</p>" +
-        '<p class="pub__where">' + escapeHTML(p.venue) + ", " + p.year + "</p>" +
+        '<p class="pub__where">' + escapeHTML(p.venue) + ", " + p.year + (p.status ? " · " + escapeHTML(L(p.status)) : "") + "</p>" +
         (p.summary ? '<p class="pub__summary">' + escapeHTML(L(p.summary)) + "</p>" : "") +
         (p.note ? '<p class="pub__note">' + escapeHTML(L(p.note)) + "</p>" : "") +
         '<div class="pub__links">' + links + cites + "</div>" +

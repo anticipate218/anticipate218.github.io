@@ -13,7 +13,7 @@
 window.SITE_DATA = {
   meta: {
     syncedAt: "2026-10-24",
-    updatedAt: "2026-11-12",
+    updatedAt: "2026-12-12",
     githubUser: "anticipate218",
     scholarId: "9DUk4NYAAAAJ",
     githubStarsTotal: 93,
@@ -38,7 +38,10 @@ window.SITE_DATA = {
       {
         current: true,
         school: { zh: "中南大学", en: "Central South University" },
-        degree: { zh: "硕士研究生 · 在读", en: "M.S. Student" }
+        degree: { zh: "硕士研究生 · 在读", en: "M.S. Student" },
+        honors: [
+          { zh: "“华为杯”全国二等奖 · E 题", en: "Huawei Cup · National 2nd Prize (E)" }
+        ]
       },
       {
         school: { zh: "江西师范大学", en: "Jiangxi Normal University" },
@@ -72,12 +75,14 @@ window.SITE_DATA = {
     },
     intro: {
       zh: [
-        "你好！我是曹帅帅，现为中南大学硕士研究生，本科毕业于江西师范大学（曾获国家奖学金、十佳大学生）。研究方向是遥感影像智能解译与计算机视觉，同时关注大语言模型与智能体。",
-        "我的工作围绕遥感影像智能解译展开：高精度建筑物提取（CBRNet），以及面向开放词汇遥感分割的数据集工厂。在大模型方向，我参与了工具调用智能体的表征工程（ASA）、神经符号知识图谱问答（NeuroSymActive）与混合大模型扩展规律（cMoLLM）等研究。"
+        "我在中南大学攻读硕士学位，研究遥感影像解译与计算机视觉。本科毕业于江西师范大学，曾获国家奖学金，入选校十佳大学生。",
+        "当人工标注和模型预测不一致时，哪一个更符合遥感影像？在我的第一作者论文 Contrastive Mask Fidelity（AAAI 2027）中，我们用视觉语言模型判断两种分割掩膜与原图的吻合程度。",
+        "我还参与了建筑物提取（CBRNet）、开放词汇遥感分割数据集构建、工具调用智能体的表征工程（ASA）、知识图谱问答（NeuroSymActive）与混合大模型扩展规律（cMoLLM）的研究。"
       ],
       en: [
-        "Hi! I'm Shuaishuai Cao, a master's student at Central South University. I received my bachelor's degree from Jiangxi Normal University, where I was awarded the National Scholarship and named one of the Top Ten Undergraduates. I work on intelligent remote sensing image interpretation and computer vision, and I'm also active in large language models and agents.",
-        "My research centers on intelligent interpretation of remote sensing imagery: high-precision building extraction (CBRNet) and a dataset factory for open-vocabulary remote sensing segmentation. On the LLM side, I have contributed to representation engineering for tool-calling agents (ASA), neural-symbolic KGQA (NeuroSymActive) and horizontal scaling laws for mixtures of LLMs (cMoLLM)."
+        "I'm a master's student at Central South University working on remote sensing and computer vision. I earned my bachelor's degree at Jiangxi Normal University, where I received the National Scholarship and was named one of the Top Ten Undergraduates.",
+        "When a human annotation and a model prediction disagree, which better matches the image? In my first-author paper Contrastive Mask Fidelity (AAAI 2027), we use a vision-language model to evaluate both masks against the original image.",
+        "I also work on building extraction (CBRNet), datasets for open-vocabulary segmentation, representation engineering for tool-calling agents (ASA), knowledge graph question answering (NeuroSymActive), and scaling laws for mixtures of LLMs (cMoLLM)."
       ]
     },
     interests: [
@@ -99,6 +104,26 @@ window.SITE_DATA = {
 
   /* 新闻 / News：按时间倒序 (newest first)；只写年份的条目放在同年已知月份条目之后 */
   news: [
+    {
+      date: "2026-12-01",
+      tag: "accept",
+      hot: true,
+      text: {
+        zh: "我的第一作者论文 Contrastive Mask Fidelity 获 AAAI 2027 主会录用。",
+        en: "My first-author paper Contrastive Mask Fidelity was accepted to the AAAI 2027 Main Technical Track."
+      },
+      link: "https://arxiv.org/abs/2608.09101"
+    },
+    {
+      date: "2026-11-24",
+      tag: "award",
+      hot: true,
+      text: {
+        zh: "我们团队在“华为杯”第二十三届中国研究生数学建模竞赛中获 E 题全国二等奖。",
+        en: "Our team won National Second Prize for Problem E in the 23rd China Postgraduate Mathematical Contest in Modeling (Huawei Cup)."
+      },
+      link: "https://cpipc.acge.org.cn/cw/contestNews/detail/4/2c90801aa1ebb1d901a20c40dbd819ee?page=0"
+    },
     {
       date: "2026-11-04",
       tag: "project",
@@ -174,6 +199,30 @@ window.SITE_DATA = {
    * selected: true 会出现在首页「代表作」中
    */
   publications: [
+    {
+      id: "cmf",
+      title: "Contrastive Mask Fidelity: Reference-Free Auditing of Ground-Truth Masks in Remote Sensing Semantic Segmentation",
+      authors: "Shuaishuai Cao, Shuwei Peng, Meng Tang, Min Huang, Youjin Wang, Jie Chen, Jing Ouyang, Zhiwei Zhai",
+      venue: "AAAI Conference on Artificial Intelligence",
+      venueShort: "AAAI 2027",
+      year: 2027,
+      type: "conference",
+      topic: "rs",
+      selected: true,
+      firstAuthor: true,
+      rank: 10,
+      level: { zh: "CCF-A 顶会", en: "CCF-A" },
+      status: { zh: "主会已录用", en: "Accepted, Main Technical Track" },
+      links: {
+        arxiv: "https://arxiv.org/abs/2608.09101",
+        pdf: "https://arxiv.org/pdf/2608.09101",
+        scholar: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=9DUk4NYAAAAJ&citation_for_view=9DUk4NYAAAAJ:zYLM7Y9cAGgC"
+      },
+      summary: {
+        zh: "CMF 对比保留和擦除掩膜区域后的影像，判断人工标注与模型预测哪个更贴合地物。我们在 10 个遥感数据集上评估了 10,731 组影像与类别配对。",
+        en: "CMF compares images with masked regions kept or erased to judge whether human labels or model predictions better match the scene. We evaluated 10,731 image–class pairs across 10 remote sensing datasets."
+      }
+    },
     {
       id: "cbrnet",
       title: "CBRNet: Corner-Guided Boundary Refinement Network for High-Precision Building Extraction from Remote Sensing Imagery",

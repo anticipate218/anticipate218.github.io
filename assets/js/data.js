@@ -86,19 +86,60 @@ window.SITE_DATA = {
       role: "first"
     },
     {
-      date: "2025-04",
-      name: { zh: "第二届高分对地观测应用技术创新大赛", en: "2nd Gaofen Earth Observation Applications and Technology Innovation Competition" },
-      track: { zh: "陆表赛道，基于高分卫星的农作物精细识别", en: "Land surface · Fine-grained crop identification with Gaofen satellite imagery" },
-      prize: { zh: "优胜奖", en: "Merit Award" },
-      role: "leader"
-    },
-    {
       date: "2025-01",
       name: { zh: "第六届全球校园人工智能算法精英大赛", en: "6th Global Campus AI Algorithm Elite Competition" },
       track: { zh: "算法专项赛全国总决赛，数码艺术非命题影像类", en: "National algorithm finals · Digital art, open-theme imagery" },
       prize: { zh: "三等奖", en: "Third Prize" },
       role: "first"
     }
+  ],
+
+  // Public merged pull requests authored by anticipate218 in external repositories.
+  contributionsAsOf: "2026-12-13",
+  contributions: [
+    { repo: "EvolvingLMMs-Lab/lmms-eval", prs: [1736],
+      desc: { zh: "修正 LibriSpeech 评测中参考转写文本的读取。", en: "Corrected how LibriSpeech evaluations read reference transcripts." } },
+    { repo: "agentscope-ai/OpenJudge", prs: [258, 256, 254, 235],
+      desc: { zh: "改进工具调用匹配、评分聚合与一致性分析。", en: "Improved tool-call matching, score aggregation and consistency analysis." } },
+    { repo: "promptfoo/promptfoo", prs: [12361, 12360],
+      desc: { zh: "修复评测中零值、空字符串和空提示词前后缀的处理。", en: "Preserved falsy outputs and empty prompt prefixes and suffixes in evaluations." } },
+    { repo: "modelscope/evalscope", prs: [2050],
+      desc: { zh: "让本地数据集评测按指定随机种子加载样本。", en: "Made benchmark loading respect the run seed for local datasets." } },
+    { repo: "optuna/optuna", prs: [6964],
+      desc: { zh: "修正存储层对负数试验编号的校验。", en: "Added validation for negative trial numbers in storage lookups." } },
+    { repo: "PrefectHQ/fastmcp", prs: [6445],
+      desc: { zh: "修复命令行工具生成不合规技能名称的问题。", en: "Fixed skill name generation in the command-line interface." } },
+    { repo: "msoedov/agentic_security", prs: [382] },
+    { repo: "cdgriffith/Box", prs: [365] },
+    { repo: "python-cmd2/cmd2", prs: [1811] },
+    { repo: "open-cli-tools/concurrently", prs: [649] },
+    { repo: "pschanely/CrossHair", prs: [587] },
+    { repo: "BrianPugh/cyclopts", prs: [1062] },
+    { repo: "rthalley/dnspython", prs: [1438] },
+    { repo: "ucbepic/docetl", prs: [536] },
+    { repo: "alexmojaki/executing", prs: [113] },
+    { repo: "evalstate/fast-agent", prs: [1094, 1069] },
+    { repo: "fsspec/filesystem_spec", prs: [2449] },
+    { repo: "gitpython-developers/GitPython", prs: [2343] },
+    { repo: "postmanlabs/httpbin", prs: [767] },
+    { repo: "jest-community/jest-extended", prs: [994] },
+    { repo: "joblib/joblib", prs: [1956] },
+    { repo: "Mirascope/mirascope", prs: [2981] },
+    { repo: "msgspec/msgspec", prs: [1339] },
+    { repo: "coady/multimethod", prs: [157] },
+    { repo: "wntrblm/nox", prs: [1232] },
+    { repo: "pypa/packaging", prs: [1511] },
+    { repo: "pypa/pipx", prs: [2448] },
+    { repo: "dgilland/pydash", prs: [463] },
+    { repo: "joerick/pyinstrument", prs: [474] },
+    { repo: "pytest-dev/pytest-rerunfailures", prs: [396] },
+    { repo: "cpburnz/python-pathspec", prs: [184] },
+    { repo: "python-semver/python-semver", prs: [514] },
+    { repo: "syrupy-project/syrupy", prs: [1299, 1298] },
+    { repo: "taverntesting/tavern", prs: [1167] },
+    { repo: "tinylibs/tinybench", prs: [738] },
+    { repo: "tinylibs/tinyexec", prs: [191] },
+    { repo: "gorakhargosh/watchdog", prs: [1464] }
   ],
 
   scholar: {
@@ -207,7 +248,11 @@ window.SITE_DATA = {
   publications: [
     {
       id: "cmf",
-      art: "pub-cmf.svg",
+      figure: {
+        number: 1,
+        source: "https://arxiv.org/pdf/2608.09101#page=1",
+        caption: { zh: "遥感语义分割中人工标注与模型预测的对比", en: "Human labels and model predictions for remote sensing segmentation" }
+      },
       title: "Contrastive Mask Fidelity: Reference-Free Auditing of Ground-Truth Masks in Remote Sensing Semantic Segmentation",
       authors: "Shuaishuai Cao, Shuwei Peng, Meng Tang, Min Huang, Youjin Wang, Jie Chen, Jing Ouyang, Zhiwei Zhai",
       venue: "AAAI Conference on Artificial Intelligence",
@@ -232,7 +277,11 @@ window.SITE_DATA = {
     },
     {
       id: "cbrnet",
-      art: "pub-cbrnet.svg",
+      figure: {
+        number: 5,
+        source: "https://doi.org/10.1109/TGRS.2026.3674661",
+        caption: { zh: "四个数据集上的角点引导特征增强效果", en: "Corner-guided feature enhancement on four datasets" }
+      },
       title: "CBRNet: Corner-Guided Boundary Refinement Network for High-Precision Building Extraction from Remote Sensing Imagery",
       authors: "M Huang, S Cao, D Zhu, X Liu, J Luo, Y Chen, J Niu, L Zhang, X Huang, et al.",
       venue: "IEEE Transactions on Geoscience and Remote Sensing (TGRS)",
@@ -245,6 +294,7 @@ window.SITE_DATA = {
       level: { zh: "中科院一区 Top · CCF-B", en: "CAS Q1 Top · CCF-B" },
       citations: 12,
       links: {
+        doi: "https://doi.org/10.1109/TGRS.2026.3674661",
         scholar: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=9DUk4NYAAAAJ&citation_for_view=9DUk4NYAAAAJ:UeHWp8X0CEIC"
       },
       summary: {
@@ -254,7 +304,11 @@ window.SITE_DATA = {
     },
     {
       id: "cmollm",
-      art: "pub-cmollm.svg",
+      figure: {
+        number: 1,
+        source: "https://arxiv.org/pdf/2607.22577#page=2",
+        caption: { zh: "从稀疏路由到多头卷积聚合的模型架构", en: "From sparse routing to multi-head convolutional aggregation" }
+      },
       title: "cMoLLM at Scale: Horizontal Scaling Laws for Convolutionally-Gated Mixture-of-LLMs",
       authors: "X Yang, Y Wang, M Liu, L Li, S Cao, ZX He, R Dong",
       venue: "Forty-third International Conference on Machine Learning (ICML)",
@@ -366,7 +420,11 @@ window.SITE_DATA = {
     },
     {
       id: "infomamba",
-      art: "pub-infomamba.svg",
+      figure: {
+        number: 1,
+        source: "https://doi.org/10.1016/j.neucom.2026.135002",
+        caption: { zh: "自注意力、选择性状态空间模型、混合模型与 InfoMamba 的架构对比", en: "Self-attention, selective state space, hybrid and InfoMamba architectures" }
+      },
       title: "InfoMamba: Recovering Information Lost in Hidden-State Compression",
       authors: "Y Wang, Y Lu, M Xu, S Cao, J Cai, DF Wong, T Fang",
       venue: "Neurocomputing, 135002",
@@ -379,6 +437,7 @@ window.SITE_DATA = {
       level: { zh: "中科院二区 · CCF-C", en: "CAS Q2 · CCF-C" },
       citations: 0,
       links: {
+        doi: "https://doi.org/10.1016/j.neucom.2026.135002",
         scholar: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=9DUk4NYAAAAJ&citation_for_view=9DUk4NYAAAAJ:Y0pCki6q_DkC"
       },
       summary: {

@@ -8,7 +8,7 @@ Source of my academic homepage, deployed on GitHub Pages.
 
 - **中英双语**：右上角一键切换，记住选择；也支持 `?lang=en` / `?lang=zh`。
 - **四套主题 + 跟随系统**：星穹 Celestial、晴空 Daylight、极光 Aurora、纸本 Paper；支持 `?theme=aurora`。
-- **开场动画**使用 Canvas 正射投影绘制点阵地球、星轨和长沙标记，可跳过、重播或暂停。访问 `#publications`、`#awards`、`#projects` 等直达链接时跳过开场。
+- **开场动画**以点阵地球为书封，翻至双语目录。正文沿滚动方向呈现翻页效果，点击右下角折页可转到下一节。支持跳过、重播和减少动态效果。访问 `#publications`、`#awards`、`#projects` 等直达链接时跳过开场。
 - **论文与荣誉**支持研究方向筛选、BibTeX 复制，以及按照时间展示奖项、赛道、署名或团队角色。
 - **开源项目**按 Star 与 Fork 数排序，可按方向或在线体验筛选。通过 GitHub API 分页读取公开仓库，缓存六小时，离线时使用站内快照。
 - **学术与开源数据**包括 Scholar 指标与同步日期、GitHub 贡献日历、论文引用、研究方向和项目语言分布。
@@ -25,9 +25,11 @@ assets/js/data.js          全部内容（个人信息、论文、动态、项�
 assets/js/i18n.js          界面文案 / UI strings
 assets/js/viz.js           等距日历与图表 / isometric calendar & charts
 assets/js/main.js          交互逻辑 / behaviour
+assets/js/pages.js         目录、页码与翻页动效 / chapters and transitions
+assets/css/edition.css     书封与内页样式 / cover and pages
 assets/js/earth.js         Natural Earth 陆地采样数据 / land mask
 assets/js/orbit.js         开场和地球动画 / intro and globe
-assets/img/                头像、背景、图标及论文主题示意图 / artwork
+assets/img/                头像、背景、图标及论文原图与缩略图 / artwork
 tools/serve.mjs            本地预览服务器（零依赖）/ zero-dependency preview server
 tools/prepare-images.ps1   从 photo.png / bg.png 生成网页图片 / image optimisation
 ```
@@ -40,7 +42,7 @@ node tools/serve.mjs        # → http://127.0.0.1:5173/
 
 ## 更新内容 / Updating content
 
-- 在 `assets/js/data.js` 编辑简介、动态、论文、竞赛荣誉和项目。论文的 `art` 指向 `assets/img` 下的插图。插图用于表现研究主题。
+- 在 `assets/js/data.js` 编辑简介、动态、论文、竞赛荣誉和项目。论文的 `figure` 记录图号、来源和中英文图说。缩略图和大图分别以 `thumb-<id>.webp`、`figure-<id>.webp` 保存。
 - 荣誉条目中的 `prize` 保存获奖等级。`role` 可选，`first` 表示第一署名，`leader` 表示队长。同步检查 `index.html` 中的结构化数据。
 - 项目可填写 `name`（显示名称）、`website`（在线体验地址）和 `icon`（站内 SVG 图标）；`repo` 保留 GitHub 仓库名称用于统计。
 - 每次修改内容更新 `meta.updatedAt`（页脚更新日期），`meta.syncedAt` 仅表示 Scholar 数据同步日期。
@@ -48,6 +50,15 @@ node tools/serve.mjs        # → http://127.0.0.1:5173/
 - 邮箱：在 `profile.email` 填入后，个人卡片会自动显示「邮箱」行与复制按钮。
 - 替换头像或背景：覆盖根目录的 `photo.png` / `bg.png`，然后运行
   `powershell -ExecutionPolicy Bypass -File tools/prepare-images.ps1`。
+
+## 贡献记录与论文图片
+
+`contributions` 收录作者在外部公开仓库已合并的 PR。每个项目保留 PR 编号，有双语说明的项目优先展示。更新时同时修改 `contributionsAsOf`。检索条件为 `author:anticipate218 is:pr is:merged is:public -user:anticipate218`。
+
+- [Contrastive Mask Fidelity](https://arxiv.org/pdf/2608.09101#page=1) 第 1 页图 1。
+- [cMoLLM at Scale](https://arxiv.org/pdf/2607.22577#page=2) 第 2 页图 1。
+- [CBRNet](https://doi.org/10.1109/TGRS.2026.3674661) 作者稿第 11 页图 5。
+- [InfoMamba](https://doi.org/10.1016/j.neucom.2026.135002) 出版商[图 1](https://ars.els-cdn.com/content/image/1-s2.0-S0925231226024008-gr1_lrg.jpg)。
 
 ## 致谢 / Credits
 

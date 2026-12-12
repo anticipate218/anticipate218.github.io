@@ -360,6 +360,7 @@
     lines.push("  author    = {" + names.join(" and ") + "},");
     if (type === "article") lines.push("  journal   = {" + p.venue.replace(/,\s*\d+$/, "") + "},");
     if (type === "inproceedings") lines.push("  booktitle = {" + p.venue + "},");
+    if (p.links && p.links.doi) lines.push("  doi       = {" + p.links.doi.split("doi.org/")[1] + "},");
     if (p.status) lines.push("  note      = {" + p.status.en + "},");
     if (type === "misc") {
       var m = /arXiv:(\d{4}\.\d{4,5})/.exec(p.venue);
@@ -385,6 +386,7 @@
     host.innerHTML = '<ol class="pub-stack stagger">' + pubs.map(function (p, idx) {
       var lk = p.links || {};
       var links = "";
+      if (lk.doi) links += outbound(lk.doi, icon("arrow") + "DOI");
       if (lk.arxiv) links += '<a href="' + escapeHTML(lk.arxiv) + '" target="_blank" rel="noopener">' + icon("arrow") + "arXiv</a>";
       if (lk.pdf) links += '<a href="' + escapeHTML(lk.pdf) + '" target="_blank" rel="noopener">' + icon("doc") + "PDF</a>";
       if (lk.code) links += '<a href="' + escapeHTML(lk.code) + '" target="_blank" rel="noopener">' + icon("github") + "Code</a>";
@@ -398,9 +400,11 @@
       if (p.status) badges += '<span class="pub__status">' + escapeHTML(L(p.status)) + '</span>';
       var title = escapeHTML(p.title);
       return '<li><article class="pub" data-id="' + escapeHTML(p.id) + '">' +
-        (p.art ? '<img class="pub__art" alt="" loading="lazy" width="360" height="240" src="assets/img/' + escapeHTML(p.art) + '">' : '') +
+        (p.figure ? '<button type="button" class="pub-plate" data-figure="' + escapeHTML(p.id) + '" aria-haspopup="dialog" aria-label="' + t('fig.open') + ' · ' + escapeHTML(L(p.figure.caption)) + '">' +
+          '<img class="pub__art" alt="' + escapeHTML(L(p.figure.caption)) + '" loading="lazy" src="assets/img/thumb-' + escapeHTML(p.id) + '.webp">' +
+          '<span>' + t("fig.label") + ' ' + p.figure.number + ' <b>' + icon("zoom") + '</b></span></button>' : '') +
         '<div class="pub__body"><div class="pub__badges">' + badges + '</div>' +
-        '<h3 class="pub__title">' + (lk.arxiv || lk.scholar ? outbound(lk.arxiv || lk.scholar, title) : title) + '</h3>' +
+        '<h3 class="pub__title">' + (lk.doi || lk.arxiv || lk.scholar ? outbound(lk.doi || lk.arxiv || lk.scholar, title) : title) + '</h3>' +
         '<p class="pub__authors">' + highlightAuthors(p.authors) + '</p>' +
         '<p class="pub__where">' + escapeHTML(p.venue) + ', ' + p.year + '</p>' +
         (p.summary ? '<p class="pub__summary">' + escapeHTML(L(p.summary)) + '</p>' : '') +
@@ -409,6 +413,36 @@
         '<pre class="bibtex mono" id="bib-' + escapeHTML(p.id) + '" hidden>' + escapeHTML(bibtexFor(p)) + '</pre>' +
         '</div></article></li>';
     }).join("") + "</ol>";
+  }
+
+  function setupFigures() {
+    const viewer = $("#figure-viewer"), img = $("#figure-full"), frame = $("#figure-frame");
+    const zoom = $("#figure-zoom");
+    function setZoom(full) {
+      frame.classList.toggle("actual", full);
+      zoom.textContent = t(full ? "fig.fit" : "fig.zoom");
+      zoom.setAttribute("aria-pressed", String(full));
+      frame.scrollTop = frame.scrollLeft = 0;
+    }
+    $("#pub-list").addEventListener("click", function (event) {
+      const target = event.target.closest("[data-figure]");
+      if (!target) return;
+      const paper = DATA.publications.find(p => p.id === target.dataset.figure);
+      const figure = paper.figure;
+      img.alt = L(figure.caption);
+      img.src = "assets/img/figure-" + paper.id + ".webp";
+      $("#figure-title").textContent = paper.title.split(":")[0] + " · " + t("fig.label") + " " + figure.number;
+      $("#figure-link").href = figure.source;
+      $("#figure-caption").textContent = img.alt;
+      setZoom(false);
+      viewer.showModal();
+    });
+    $("#figure-close").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) viewer.close();
+    });
+    zoom.addEventListener("click", () => setZoom(!frame.classList.contains("actual")));
+    img.addEventListener("click", () => zoom.click());
   }
 
   function setupPubs() {
@@ -468,6 +502,31 @@
   function projectMatches(p, filter) {
     if (filter === "demos") return !!p.website;
     return filter === "all" || p.topic === filter;
+  }
+
+  function renderContributions() {
+    const entries = DATA.contributions;
+    const count = entries.reduce((total, item) => total + item.prs.length, 0);
+    const summary = $("#contrib-summary");
+    summary.innerHTML = '<span><b>' + entries.length + '</b> ' + t("contrib.repos") + '</span>' +
+      '<span><b>' + count + '</b> ' + t("contrib.prs") + '</span>' +
+      '<small>' + t("contrib.date") + ' ' + DATA.contributionsAsOf + '</small>';
+    const featured = entries.filter(item => item.desc);
+    const other = entries.filter(item => !item.desc);
+    function row(item) {
+      const url = "https://github.com/" + item.repo;
+      const [org,name] = item.repo.split("/");
+      const prs = item.prs.map(n => '<a href="' + url + '/pull/' + n +
+        '" target="_blank" rel="noopener" aria-label="' + escapeHTML(item.repo) + ' PR ' + n + '">' +
+        icon("merge") + '#' + n + '</a>').join("");
+      return '<li><div class="upstream-id">' +
+        outbound(url, '<span>' + escapeHTML(org) + ' / </span><strong>' + escapeHTML(name) + '</strong>') + '</div>' +
+        (item.desc ? '<p>' + escapeHTML(L(item.desc)) + '</p>' : '') +
+        '<div class="prs">' + prs + '</div></li>';
+    }
+    $("#featured-contributions").innerHTML = featured.map(row).join("");
+    $("#other-list").innerHTML = other.map(row).join("");
+    $("#other-contributions summary").textContent = t("contrib.others") + " (" + other.length + ")";
   }
 
   function renderRepoFilters() {
@@ -727,6 +786,7 @@
     renderHero();
     renderNews();
     renderAwards();
+    renderContributions();
     renderRepoFilters();
     renderPubFilters();
     renderPubs();
@@ -747,6 +807,7 @@
 
     renderAll();
     setupThemePicker();
+    setupFigures();
     setupPubs();
     setupProjects();
     setupNav();

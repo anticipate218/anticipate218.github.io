@@ -4,7 +4,7 @@
   const root = document.documentElement;
   const el = id => document.getElementById(id);
   const intro = el('opening'), shot = el('flight'), globe = el('globe');
-  const signature = intro.querySelector('.signature'), skip = el('skip-opening');
+  const volume = intro.querySelector(".volume"), skip = el('skip-opening');
   const replay = el('replay'), pause = el('globe-switch');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const TAU = Math.PI * 2, rad = Math.PI / 180;
@@ -12,7 +12,7 @@
   const clamp = n => max(0,min(1,n));
   const ease = n => 1 - (1-clamp(n))**3;
   const smooth = n => (n=clamp(n), n*n*(3-2*n));
-  const lerp = (a,b,f) => a+(b-a)*f;
+
   const lands = [], stars = [];
   const pitch = 23*rad, cp = cos(pitch), sp = sin(pitch);
   (window.LAND_ROWS || []).forEach((row, i) => {
@@ -26,7 +26,7 @@
   for(let i=0;i<780;i++) stars.push([Math.random()*TAU,Math.random(),Math.random()]);
 
   function fit(canvas) {
-    const {width:w,height:h} = canvas.getBoundingClientRect();
+    const w=canvas.clientWidth, h=canvas.clientHeight;
     const pixel = min(2,window.devicePixelRatio || 1,2100/max(w,h,1));
     canvas.width=Math.round(w*pixel);
     canvas.height=Math.round(h*pixel);
@@ -153,14 +153,14 @@
     }
     c.restore();
   }
-  let themeInk, stage, sky, target, inView=true, paused=false, t=0, prev=0, start=0, raf=0, safety;
+  let themeInk, stage, sky, inView=true, paused=false, t=0, prev=0, start=0, raf=0, safety;
   function motion() { return !reduce.matches && root.dataset.motion!=='off'; }
   function measure() {
     themeInk=getComputedStyle(root).getPropertyValue('--orbit').trim();
     stage=fit(globe);
     if(!intro.hidden) {
       sky=fit(shot);
-      target=globe.getBoundingClientRect();
+
     }
     paintHome();
   }
@@ -198,7 +198,7 @@
     clearTimeout(window.openingFallback);
     root.classList.remove('has-arrived');
     intro.hidden=false; intro.style.opacity='1';
-    signature.style.opacity='0'; globe.style.visibility='hidden';
+    volume.style.setProperty("--hinge","0deg");
     start=prev=performance.now();
     clearTimeout(safety);
     safety=setTimeout(arrive,3100);
@@ -212,16 +212,15 @@
         paintHome();
       }
     } else {
-      const sec=max(0,(now-start)/1000), p=sec/2.16;
+      const sec=max(0,(now-start)/1000), p=sec/2.65;
       if(p>=1) { arrive(); return; }
       const {ctx:c,w,h}=sky;
       c.clearRect(0,0,w,h);
       starfield(c,w,h,sec,p);
-      const move=smooth((p-.687)/.313), formation=ease((p-.035)/.55);
-      const cx=lerp(w/2,target.left+stage.w/2,move);
-      const cy=lerp(h*.406,target.top+stage.h*.49,move);
-      const r=lerp(min(w*.294,h*.22)*(.22+.78*ease(p/.46)),radius(),move);
-      earth(c,cx,cy,r,t-(1-move)*(.68-sec*.32),formation);
+      const fold = smooth((p-.43)/.39), reveal = smooth((p-.78)/.22);
+      const cx=w/2, cy=h/2;
+      const r=min(w*.30,h*.376)*(.24+.76*ease(p/.36));
+      earth(c,cx,cy,r,t+sec*.4,ease(p/.36));
       if(p<.34) {
         const burst=1-smooth(p/.34);
         c.save();c.globalCompositeOperation='lighter'; c.globalAlpha=burst;
@@ -229,11 +228,12 @@
         c.translate(cx,cy);c.scale(1,.018);halo(c,0,0,w*.61,'#d8ffff');
         c.restore();
       }
-      const title=ease((p-.175)/.235);
-      signature.style.transform='translateY('+((1-title)*20-move*18)+'px) scale('+(.96+.04*title)+')';
-      signature.style.opacity=title*(1-smooth((p-.62)/.15));
-      intro.style.opacity=1-smooth((p-.8)/.2);
-      globe.style.visibility=p>.895?'':'hidden';
+      volume.style.setProperty("--hinge", (-178*fold)+"deg");
+      volume.style.setProperty("--turn", (-158*smooth((p-.55)/.37))+"deg");
+      volume.style.setProperty("--flare", String(sin(fold*Math.PI)));
+      const openedScale=min(1,innerWidth/(volume.offsetWidth*2.25));
+      volume.style.transform="translateX("+(48*fold)+"%) scale("+(.79+.21*ease(p/.32)+fold*(openedScale-1)+reveal*.22)+") rotateX("+(12*(1-ease(p/.42)))+"deg) rotateZ("+(-5*(1-ease(p/.43)))+"deg)";
+      intro.style.opacity=1-reveal;
     }
     schedule();
   }

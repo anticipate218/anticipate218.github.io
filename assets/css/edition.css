@@ -73,7 +73,7 @@ h2::before { display:none }
 .corner::before { content:""; position:absolute; inset:auto 0 0 auto; width:22px; height:22px; background:var(--desk); clip-path:polygon(0 100%,100% 0,100% 100%); transition:width .36s var(--ease), height .36s var(--ease) }
 .corner:hover::after,.corner:hover::before,.corner:focus-visible::after,.corner:focus-visible::before { width:38px; height:38px }
 .timeline li { grid-template-columns:100px 62px 1fr }
-.category,.badge--first,.chip-btn,.repo,.stat,.stats > div,.iso-stat,.viz-card { border-radius:4px }
+.category,.badge--first,.chip-btn,.repo,.stat,.stats > div,.iso-stat { border-radius:4px }
 .pub { grid-template-columns:27% minmax(0,1fr); gap:32px; align-items:center }
 .pub__title { font-size:1.37rem }
 .pub-plate { width:100%; display:block; background:white; border:1px solid var(--line); padding:9px 9px 0; box-shadow:0 9px 21px -16px #14203a77; cursor:zoom-in; border-radius:3px; transition:transform .35s var(--ease),box-shadow .35s var(--ease) }

@@ -13,7 +13,7 @@
 window.SITE_DATA = {
   meta: {
     syncedAt: "2026-10-24",
-    updatedAt: "2026-12-13",
+    updatedAt: "2026-12-14",
     githubUser: "anticipate218",
     scholarId: "9DUk4NYAAAAJ",
     githubStarsTotal: 107,

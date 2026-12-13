@@ -1,8 +1,6 @@
 /*
  * 科研数据可视化 / Data visualizations
  *  - 等距贡献日历 Isometric contribution calendar (inspired by lowlighter/metrics)
- *  - 单篇引用条形图 Citations bar chart
- *  - 环形分布图 Donut charts
  * 纯 SVG，无第三方依赖 / pure SVG, no dependencies.
  */
 (function () {
@@ -201,91 +199,9 @@
     }
   }
 
-  /* ---------------- 条形图 / horizontal bar chart ---------------- */
-  function renderBars(container, items, opts) {
-    opts = opts || {};
-    container.innerHTML = "";
-    if (!items.length) return;
-    var W = 420, rowH = 30, labelW = 150, valueW = 30;
-    var H = items.length * rowH + 4;
-    var max = items.reduce(function (m, i) { return Math.max(m, i.value); }, 0) || 1;
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": opts.label || "" });
-    var defs = el("defs", {}, svg);
-    var grad = el("linearGradient", { id: "barGrad", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
-    el("stop", { offset: "0", "stop-color": cssVar("--accent") }, grad);
-    el("stop", { offset: "1", "stop-color": cssVar("--accent-2") }, grad);
-
-    items.forEach(function (item, i) {
-      var y = i * rowH + 4;
-      var g = el("g", { class: "bar-row" }, svg);
-      var label = el("text", { x: 0, y: y + 15, "dominant-baseline": "middle" }, g);
-      label.textContent = item.label.length > 22 ? item.label.slice(0, 21) + "…" : item.label;
-      var tt = el("title", {}, g);
-      tt.textContent = item.full || item.label;
-      var trackW = W - labelW - valueW - 8;
-      el("rect", { class: "track", x: labelW, y: y + 7, width: trackW, height: 16, rx: 5 }, g);
-      var fill = el("rect", { class: "fill", x: labelW, y: y + 7, width: 0, height: 16, rx: 5, fill: "url(#barGrad)" }, g);
-      var target = item.value ? Math.max(4, trackW * item.value / max) : 0;
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { fill.setAttribute("width", target.toFixed(1)); });
-      });
-      var val = el("text", { class: "val", x: W - valueW + 6, y: y + 15, "dominant-baseline": "middle" }, g);
-      val.textContent = String(item.value);
-    });
-    container.appendChild(svg);
-  }
-
-  /* ---------------- 环形图 / donut chart ---------------- */
-  function renderDonut(container, items, opts) {
-    opts = opts || {};
-    container.innerHTML = "";
-    var total = items.reduce(function (a, b) { return a + b.value; }, 0);
-    if (!total) return;
-    var size = 160, r = 58, stroke = 20, c = 2 * Math.PI * r;
-    var svg = el("svg", { viewBox: "0 0 " + size + " " + size, role: "img", "aria-label": opts.label || "", style: "max-width:170px;margin:0 auto" });
-    el("circle", { cx: size / 2, cy: size / 2, r: r, fill: "none", stroke: cssVar("--c0"), "stroke-width": stroke }, svg);
-    var acc = 0;
-    items.forEach(function (item) {
-      var frac = item.value / total;
-      var seg = el("circle", {
-        cx: size / 2, cy: size / 2, r: r, fill: "none",
-        stroke: item.color, "stroke-width": stroke,
-        "stroke-dasharray": (c * frac - 2).toFixed(2) + " " + (c - c * frac + 2).toFixed(2),
-        "stroke-dashoffset": (-c * acc).toFixed(2),
-        transform: "rotate(-90 " + size / 2 + " " + size / 2 + ")",
-        "stroke-linecap": "butt"
-      }, svg);
-      var tt = el("title", {}, seg);
-      tt.textContent = item.label + ": " + item.value;
-      acc += frac;
-    });
-    var center = el("text", { x: size / 2, y: size / 2 - 2, "text-anchor": "middle", class: "donut-center" }, svg);
-    center.textContent = String(opts.centerValue != null ? opts.centerValue : total);
-    var sub = el("text", { x: size / 2, y: size / 2 + 16, "text-anchor": "middle", class: "donut-sub" }, svg);
-    sub.textContent = opts.centerLabel || "";
-    container.appendChild(svg);
-
-    var ul = document.createElement("ul");
-    ul.className = "donut-legend";
-    items.forEach(function (item) {
-      var li = document.createElement("li");
-      var i = document.createElement("i");
-      i.style.background = item.color;
-      var span = document.createElement("span");
-      span.textContent = item.label;
-      var b = document.createElement("b");
-      b.textContent = String(item.value);
-      li.appendChild(i); li.appendChild(span); li.appendChild(b);
-      ul.appendChild(li);
-    });
-    container.appendChild(ul);
-  }
-
   window.Viz = {
     computeStats: computeStats,
     renderIsoCalendar: renderIsoCalendar,
-    renderBars: renderBars,
-    renderDonut: renderDonut,
     cssVar: cssVar,
     pad: pad
   };

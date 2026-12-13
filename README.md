@@ -11,7 +11,7 @@ Source of my academic homepage, deployed on GitHub Pages.
 - **开场动画**以点阵地球为书封，翻至双语目录。正文沿滚动方向呈现翻页效果，点击右下角折页可转到下一节。支持跳过、重播和减少动态效果。访问 `#publications`、`#awards`、`#projects` 等直达链接时跳过开场。
 - **论文与荣誉**支持研究方向筛选、BibTeX 复制，以及按照时间展示奖项、赛道、署名或团队角色。
 - **开源项目**按 Star 与 Fork 数排序，可按方向或在线体验筛选。通过 GitHub API 分页读取公开仓库，缓存六小时，离线时使用站内快照。
-- **学术与开源数据**包括 Scholar 指标与同步日期、GitHub 贡献日历、论文引用、研究方向和项目语言分布。
+- **学术与开源数据**包括 Scholar 指标与同步日期、GitHub Stars 和贡献日历。
 - **无构建步骤**：纯 HTML + CSS + JS，所有内容集中在 `assets/js/data.js`。
 - 尊重 `prefers-reduced-motion`，并提供手动「动画」开关。
 
@@ -23,7 +23,7 @@ index.html                 页面结构 / markup
 assets/css/style.css       样式与主题变量 / styles & theme tokens
 assets/js/data.js          全部内容（个人信息、论文、动态、项目）/ all content
 assets/js/i18n.js          界面文案 / UI strings
-assets/js/viz.js           等距日历与图表 / isometric calendar & charts
+assets/js/viz.js           等距贡献日历 / isometric contribution calendar
 assets/js/main.js          交互逻辑 / behaviour
 assets/js/pages.js         目录、页码与翻页动效 / chapters and transitions
 assets/css/edition.css     书封与内页样式 / cover and pages

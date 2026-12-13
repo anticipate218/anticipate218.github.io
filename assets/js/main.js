@@ -155,7 +155,6 @@
     if (announce) toast(t("toast.themeChanged") + t("theme." + state.themePref));
     /* 主题相关的图形需要重绘 / theme-dependent graphics */
     renderActivity(false);
-    renderCharts();
     refreshStars();
   }
 
@@ -686,42 +685,6 @@
     });
   }
 
-  function shortTitle(title) {
-    var head = title.split(":")[0].trim();
-    return head.length <= 24 ? head : head.slice(0, 23) + "…";
-  }
-
-  function renderCharts() {
-    var pubs = visiblePubs();
-    var bars = pubs.filter(function (p) { return typeof p.citations === "number"; })
-      .sort(function (a, b) { return b.citations - a.citations; })
-      .map(function (p) { return { label: shortTitle(p.title), full: p.title, value: p.citations }; });
-    Viz.renderBars($("#viz-citations"), bars, { label: t("activity.citations") });
-
-    var topicColors = { rs: Viz.cssVar("--accent"), llm: Viz.cssVar("--accent-2"), ml: Viz.cssVar("--accent-3") };
-    var topics = ["rs", "llm", "ml"].map(function (k) {
-      return { label: t("pubs.filter." + k), value: pubs.filter(function (p) { return p.topic === k; }).length, color: topicColors[k] };
-    }).filter(function (x) { return x.value > 0; });
-    Viz.renderDonut($("#viz-topics"), topics, { centerLabel: t("stats.papers"), label: t("activity.topics") });
-
-    var counts = {};
-    var source = state.repos ? state.repos.filter(function (r) { return !r.fork; }) : DATA.projects.map(function (p) { return { language: p.lang }; });
-    source.forEach(function (r) {
-      var lang = r.language || "Other";
-      counts[lang] = (counts[lang] || 0) + 1;
-    });
-    var langs = Object.keys(counts).map(function (k) { return { label: k, value: counts[k], color: LANG_COLORS[k] || LANG_COLORS.Other }; })
-      .sort(function (a, b) { return b.value - a.value; });
-    if (langs.length > 5) {
-      var rest = langs.slice(5).reduce(function (a, b) { return a + b.value; }, 0);
-      langs = langs.slice(0, 5);
-      var other = langs.filter(function (l) { return l.label === "Other"; })[0];
-      if (other) other.value += rest; else langs.push({ label: "Other", value: rest, color: LANG_COLORS.Other });
-    }
-    var repoCount = source.length;
-    Viz.renderDonut($("#viz-langs"), langs, { centerValue: repoCount, centerLabel: "repos", label: t("activity.languages") });
-  }
-
   /* ---------------- 导航 / navigation ---------------- */
   function setupNav() {
     var toggle = $("#nav-toggle");
@@ -793,7 +756,6 @@
     renderRepos();
     refreshStars();
     renderActivity(false);
-    renderCharts();
   }
 
   function init() {
@@ -818,7 +780,7 @@
       copyText(DATA.profile.email).then(function () { toast(t("pubs.copied")); }, function () { toast(t("pubs.copyFail")); });
     });
 
-    fetchRepos().then(function () { renderRepos(); refreshStars(); renderCharts(); })
+    fetchRepos().then(function () { renderRepos(); refreshStars(); })
       .catch(function () { state.starsLive = false; renderRepos(); });
 
     fetchContributions().then(function () {

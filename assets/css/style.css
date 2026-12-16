@@ -201,7 +201,7 @@ h2::before { content:""; width:4px; height:.91em; background:var(--accent); bord
 .repo__icon { background:color-mix(in srgb,var(--topic) 10%,transparent); color:var(--topic); border-radius:9px; padding:8px }
 .repo__icon svg { width:23px; height:23px }
 .lang { margin-right:auto }
-.lang i { width:8px; height:8px; border-radius:50%; filter:saturate(.5) brightness(.95) }
+.lang i { width:7px; height:7px; border-radius:50%; background:var(--accent-2) }
 .stars svg,.forks svg { width:15px; height:15px }
 .stars svg { color:var(--gold) }
 .repo h3 { font-size:1.11rem; overflow-wrap:anywhere; line-height:1.4 }

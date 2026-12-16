@@ -29,10 +29,8 @@ assets/js/i18n.js          界面文案 / UI strings
 assets/js/viz.js           等距贡献日历 / isometric contribution calendar
 assets/js/main.js          交互逻辑 / behaviour
 assets/js/pages.js         目录、页码与翻页动效 / chapters and transitions
-assets/js/nav.js           滚动高亮、书签物理效果与目录页 / scroll spy, bookmark physics and contents page
 assets/js/nav.js           顶栏、书签、书眉、阅读进度与手机目录 / top bar, bookmark, running head, progress and contents page
 assets/css/edition.css     书封与内页样式 / cover and pages
-assets/css/nav.css         顶栏与目录页样式 / top bar and contents page
 assets/js/earth.js         Natural Earth 陆地采样数据 / land mask
 assets/js/orbit.js         开场和地球动画 / intro and globe
 assets/img/                头像、背景、图标及论文原图与缩略图 / artwork

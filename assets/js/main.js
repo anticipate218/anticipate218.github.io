@@ -478,12 +478,6 @@
   }
 
   /* ---------------- 项目 / repositories ---------------- */
-  var LANG_COLORS = {
-    Vue: "#41b883", Python: "#3572A5", JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", "C++": "#f34b7d",
-    Jupyter: "#DA5B0B", "Jupyter Notebook": "#DA5B0B", Shell: "#89e051", CSS: "#563d7c", Go: "#00ADD8", Rust: "#dea584",
-    Dataset: "#8b8bd8", Model: "#c678dd", Other: "#8b949e"
-  };
-
   function repoLive(name) {
     if (!state.repos) return null;
     var lower = name.toLowerCase();
@@ -564,7 +558,7 @@
       }).join("");
       return '<article class="repo" data-repo="' + escapeHTML(p.repo) + '" data-topic="' + p.topic + '">' +
         '<div class="repo__top"><span class="repo__icon">' + icon(p.icon || "repo") + '</span>' +
-        '<span class="lang"><i style="background:' + (LANG_COLORS[s.lang] || LANG_COLORS.Other) + '"></i>' +
+        '<span class="lang"><i aria-hidden="true"></i>' +
         escapeHTML(s.lang) + '</span>' + stats + '</div>' +
         '<h3>' + outbound(s.url, escapeHTML(p.name || p.repo)) + '</h3>' +
         '<p>' + escapeHTML(L(p.desc)) + '</p>' +

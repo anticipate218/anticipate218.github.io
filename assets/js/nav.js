@@ -28,8 +28,10 @@
   const brand = $('.brand', bar);
   const toggle = $('#nav-toggle');
   const toc = $('#toc');
+  const tocDialog = $('.toc__page', toc);
   const tocList = $('#toc-list');
-  const backdrop = [$('#main'), $('.footer'), $('.skip-link')].filter(Boolean);
+  const closeButton = $('#toc-close');
+  const background = [bar, $('#main'), $('.footer'), $('.skip-link')].filter(Boolean);
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(max-width: 1030px)');
@@ -296,21 +298,27 @@
     root.classList.add('toc-open');
     toggle.setAttribute('aria-expanded', 'true');
     labelToggle();
-    backdrop.forEach(el => { el.inert = true; });
+    background.forEach(el => { el.inert = true; });
     read();
     const target = tocList.querySelector('[aria-current]') || tocList.querySelector('a');
     if (target) target.focus({ preventScroll: true });
   }
 
-  function closeToc(returnFocus) {
+  function closeToc(returnFocus, afterClose) {
     if (!tocOpen) return;
     tocOpen = false;
     toggle.setAttribute('aria-expanded', 'false');
     labelToggle();
-    root.classList.remove('toc-open');
-    backdrop.forEach(el => { el.inert = false; });
     toc.classList.remove('is-open');
-    const done = () => { toc.hidden = true; toc.classList.remove('is-closing'); };
+    const done = () => {
+      toc.hidden = true;
+      toc.classList.remove('is-closing');
+      root.classList.remove('toc-open');
+      background.forEach(el => { el.inert = false; });
+      if (returnFocus) toggle.focus({ preventScroll: true });
+      if (afterClose) afterClose();
+      read();
+    };
     clearTimeout(closeTimer);
     if (motionOK()) {
       toc.classList.add('is-closing');
@@ -318,11 +326,11 @@
     } else {
       done();
     }
-    if (returnFocus) toggle.focus({ preventScroll: true });
-    read();
   }
 
   toggle.addEventListener('click', () => (tocOpen ? closeToc(false) : openToc()));
+  closeButton.addEventListener('click', () => closeToc(true));
+  toc.addEventListener('click', e => { if (e.target === toc) closeToc(true); });
 
   tocList.addEventListener('click', e => {
     const a = e.target.closest('a');
@@ -330,19 +338,41 @@
     e.preventDefault();
     const idx = $$('a', tocList).indexOf(a);
     const target = sections[idx];
-    closeToc(false);
     if (!target) return;
     hold(idx);
     if (location.hash !== a.hash) history.pushState(null, '', a.hash);
-    target.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
-    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
+    closeToc(false, () => {
+      target.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
   });
 
   brand.addEventListener('click', () => { closeToc(false); hold(0); });
   nav.addEventListener('click', e => {
     const a = e.target.closest('a');
     if (a) hold(links.indexOf(a));
+  });
+
+  tocDialog.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && tocOpen) {
+      const focusable = $$('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])', tocDialog)
+        .filter(el => !el.hidden && el.getClientRects().length);
+      if (!focusable.length) {
+        e.preventDefault();
+        tocDialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !tocDialog.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !tocDialog.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   document.addEventListener('keydown', e => {

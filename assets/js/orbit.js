@@ -25,7 +25,8 @@
       lands.push([sin(lon)*cos(lat),sin(lat),cos(lon)*cos(lat),Math.random()]);
     }
   });
-  for(let i=0;i<780;i++) stars.push([Math.random()*TAU,Math.random(),Math.random()]);
+  /* 降低星点密度与闪烁幅度，保留克制的星空动势 / fewer stars and gentler twinkle keep the reveal editorial */
+  for(let i=0;i<360;i++) stars.push([Math.random()*TAU,Math.random(),Math.random()]);
 
   function fit(canvas) {
     const w=canvas.clientWidth, h=canvas.clientHeight;
@@ -160,11 +161,11 @@
     for(let i=0;i<stars.length;i++) {
       const [angle,dist,seed]=stars[i];
       const R=dist*extent*(1+.62*ease(p*1.6));
-      const trail=R*(.001+(.04+seed*.2)*(1-smooth(p*1.75)));
+      const trail=R*(.001+(.012+seed*.055)*(1-smooth(p*1.75)));
       const a=cos(angle),b=sin(angle);
-      c.globalAlpha=.25+.45*seed+.23*sin(sec*2+dist*50);
+      c.globalAlpha=.16+.24*seed+.08*sin(sec*1.2+dist*24);
       c.strokeStyle=i%3?pal.star1:pal.star2;
-      c.lineWidth=.5+seed*1.15;
+      c.lineWidth=.45+seed*.55;
       c.beginPath(); c.moveTo(a*(R-trail),b*(R-trail)); c.lineTo(a*R,b*R); c.stroke();
     }
     c.restore();

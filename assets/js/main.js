@@ -125,7 +125,7 @@
     });
     var hl = state.lang === "zh" ? "zh-CN" : "en";
     var scholar = "https://scholar.google.com/citations?user=" + DATA.meta.scholarId + "&hl=" + hl;
-    ["#link-scholar", "#btn-scholar", "#cta-scholar"].forEach(function (s) { var a = $(s); if (a) a.href = scholar; });
+    ["#link-scholar", "#btn-scholar", "#cta-scholar", "#toc-scholar"].forEach(function (s) { var a = $(s); if (a) a.href = scholar; });
   }
 
   function setLang(lang) {
@@ -326,7 +326,12 @@
 
   function renderPubFilters() {
     var pubs = visiblePubs();
-    $("#pub-filters").innerHTML = TOPICS.map(function (topic) {
+    /* 没有论文的方向不显示筛选按钮 / topics without papers get no filter button */
+    var topics = TOPICS.filter(function (topic) {
+      return topic === "all" || pubs.some(function (p) { return p.topic === topic; });
+    });
+    if (topics.indexOf(state.pubFilter) === -1) state.pubFilter = "all";
+    $("#pub-filters").innerHTML = topics.map(function (topic) {
       var n = topic === "all" ? pubs.length : pubs.filter(function (p) { return p.topic === topic; }).length;
       var active = state.pubFilter === topic;
       return '<button class="chip-btn' + (active ? " is-active" : "") + '" type="button" aria-pressed="' + active +
@@ -685,51 +690,10 @@
     });
   }
 
-  /* ---------------- 导航 / navigation ---------------- */
-  function setupNav() {
-    var toggle = $("#nav-toggle");
-    var nav = $("#site-nav");
-    toggle.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = !nav.classList.contains("is-open");
-      nav.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    });
-    nav.addEventListener("click", function (e) {
-      if (e.target.closest("a")) { nav.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); }
-    });
-    document.addEventListener("click", function (e) {
-      if (nav.classList.contains("is-open") && !nav.contains(e.target)) { nav.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); }
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) { nav.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); toggle.focus(); }
-    });
-
-    /* 滚动高亮 / scroll spy */
+  /* ---------------- 贡献日历动画 / calendar animation ----------------
+   * 顶栏、目录和滚动高亮由 nav.js 负责 / the top bar, contents page and scroll spy live in nav.js */
+  function setupActivityObserver() {
     if ("IntersectionObserver" in window) {
-      var links = $all(".nav a");
-      var sections = links.map(function (a) { return $(a.hash); });
-      var ticking = false;
-      function markCurrent() {
-        var current = 0;
-        sections.forEach(function (section, index) {
-          if (section.getBoundingClientRect().top <= 122) current = index;
-        });
-        links.forEach(function (a, index) {
-          a.classList.toggle("is-current", current === index);
-          if (current === index) a.setAttribute("aria-current", "location");
-          else a.removeAttribute("aria-current");
-        });
-        ticking = false;
-      }
-      function update() {
-        if (!ticking) { ticking = true; requestAnimationFrame(markCurrent); }
-      }
-      window.addEventListener("scroll", update, { passive: true });
-      window.addEventListener("resize", update);
-      if (window.ResizeObserver) new ResizeObserver(update).observe($("#main"));
-      markCurrent();
-
       /* 日历进入视口时再播放生长动画 / animate the calendar when it scrolls into view */
       var activityPlayed = false;
       var activityObs = new IntersectionObserver(function (entries) {
@@ -772,7 +736,7 @@
     setupFigures();
     setupPubs();
     setupProjects();
-    setupNav();
+    setupActivityObserver();
 
     $("#lang-toggle").addEventListener("click", function () { setLang(state.lang === "zh" ? "en" : "zh"); });
     $("#news-more").addEventListener("click", function () { state.newsExpanded = !state.newsExpanded; renderNews(); });

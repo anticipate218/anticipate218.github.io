@@ -13,7 +13,7 @@
 window.SITE_DATA = {
   meta: {
     syncedAt: "2026-10-24",
-    updatedAt: "2026-12-14",
+    updatedAt: "2026-12-16",
     githubUser: "anticipate218",
     scholarId: "9DUk4NYAAAAJ",
     githubStarsTotal: 107,
@@ -200,15 +200,6 @@ window.SITE_DATA = {
         en: "CBRNet, a corner-guided boundary refinement network for high-precision building extraction, is published in IEEE TGRS."
       },
       link: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=9DUk4NYAAAAJ&citation_for_view=9DUk4NYAAAAJ:UeHWp8X0CEIC"
-    },
-    {
-      date: "2026",
-      tag: "accept",
-      text: {
-        zh: "InfoMamba：恢复隐状态压缩中丢失的信息，发表于 Neurocomputing。",
-        en: "InfoMamba — recovering information lost in hidden-state compression — is published in Neurocomputing."
-      },
-      link: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=9DUk4NYAAAAJ&citation_for_view=9DUk4NYAAAAJ:Y0pCki6q_DkC"
     },
     {
       date: "2026-05",
@@ -416,33 +407,6 @@ window.SITE_DATA = {
       summary: {
         zh: "在 JEPA 表征中观察到的涌现几何同构现象。",
         en: "Emergent geometric isomorphism in JEPA-style representations."
-      }
-    },
-    {
-      id: "infomamba",
-      figure: {
-        number: 1,
-        source: "https://doi.org/10.1016/j.neucom.2026.135002",
-        caption: { zh: "自注意力、选择性状态空间模型、混合模型与 InfoMamba 的架构对比", en: "Self-attention, selective state space, hybrid and InfoMamba architectures" }
-      },
-      title: "InfoMamba: Recovering Information Lost in Hidden-State Compression",
-      authors: "Y Wang, Y Lu, M Xu, S Cao, J Cai, DF Wong, T Fang",
-      venue: "Neurocomputing, 135002",
-      venueShort: "Neurocomputing",
-      year: 2026,
-      type: "journal",
-      topic: "ml",
-      selected: false,
-      rank: 40,
-      level: { zh: "中科院二区 · CCF-C", en: "CAS Q2 · CCF-C" },
-      citations: 0,
-      links: {
-        doi: "https://doi.org/10.1016/j.neucom.2026.135002",
-        scholar: "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=9DUk4NYAAAAJ&citation_for_view=9DUk4NYAAAAJ:Y0pCki6q_DkC"
-      },
-      summary: {
-        zh: "恢复状态空间模型隐状态压缩过程中丢失的信息。",
-        en: "Recovers information lost when state-space models compress their hidden state."
       }
     },
     {

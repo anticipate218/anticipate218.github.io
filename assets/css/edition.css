@@ -27,15 +27,8 @@
 [data-theme="paper"] { --desk:#eee8dc; --paper-edge:#d9cbb4; --brass:#9b6926; --press:#372421; --bg:#fffdf6 }
 [data-theme="aurora"] { --desk:#041317; --paper-edge:#193a3d; --brass:#f1cb96; --press:#092329 }
 body { background:var(--desk); }
-.topbar { background:var(--press); color:#e2ebf7; border-bottom:1px solid #bacde421 }
-.topbar .brand { color:#fff9ef; font-weight:400; font-size:23px; letter-spacing:-.035em }
-.brand__logo { color:#e8c489 }
-.nav { gap:clamp(15px,1.75vw,28px) }
-.nav a { color:#c2cee0; font-weight:450; font-size:.91rem; }
-.nav a.is-current,.nav a:hover { color:#f5d79f }
 .controls .icon-btn:hover,.controls .icon-btn[aria-expanded="true"] { color:#ffdea0; background:#ffffff12 }
-.theme-menu,.nav.is-open,.nav.is-open a { color:var(--text-strong) }
-.nav.is-open a.is-current { color:var(--accent) }
+.theme-menu { color:var(--text-strong) }
 .hero { background-color:var(--press); }
 .hero::before { opacity:.3; background-position:center 52%; }
 .hero::after { background:linear-gradient(90deg,var(--press) 0%,color-mix(in srgb,var(--press) 93%,transparent) 38%,transparent 88%),linear-gradient(0deg,var(--press),transparent 46%,var(--press) 107%) }
@@ -113,19 +106,10 @@ body:has(#figure-viewer[open]) { overflow:hidden }
 #other-contributions summary { width:max-content; color:var(--accent); cursor:pointer; margin:12px auto 0; font-size:.93rem }
 #other-contributions[open] summary { margin-bottom:12px }
 @media (max-width:1120px) {
-  .nav { gap:14px }
-  .nav a { font-size:.86rem }
-  .topbar .brand { font-size:20px }
   .pub { gap:22px }
   .coordinate { font-size:10px; left:6% }
 }
 @media(max-width:1030px) {
-  .topbar__inner { height:62px; position:relative }
-  .nav { display:none }
-  .nav.is-open { display:grid; top:100%; gap:1px }
-  .nav.is-open a { padding:9px 14px; border-radius:5px }
-  .nav a.is-current:after { display:none }
-  .nav-toggle { display:flex }
   .planet { min-height:0; height:350px }
   .coordinate { display:none }
   .planet__buttons { right:50%; transform:translateX(50%); white-space:nowrap }
@@ -138,7 +122,6 @@ body:has(#figure-viewer[open]) { overflow:hidden }
   .hero__text { padding:28px 0 0 }
   .imprint { font-size:9.5px; gap:8px; letter-spacing:.1em; margin-bottom:18px }
   .imprint i { width:22px }
-  .topbar .brand { font-size:17px }
   .avatar__img { width:72px; height:72px }
   .planet { height:clamp(230px,70vw,290px); margin:0 auto 54px }
   .planet__buttons { bottom:-12px; right:0; transform:none }
@@ -166,7 +149,6 @@ body:has(#figure-viewer[open]) { overflow:hidden }
 @media(max-width:370px) {
   .imprint { font-size:8px }
   .avatar__img { width:57px; height:57px }
-  .topbar .brand { font-size:15px }
   .coordinate { display:none }
 }
 @media print {

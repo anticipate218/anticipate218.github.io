@@ -286,7 +286,7 @@
     $("#news-list").innerHTML = items.map(function (n, idx) {
       var text = escapeHTML(L(n.text));
       var body = n.link ? outbound(n.link, text + ' <span aria-hidden="true">↗</span>') : text;
-      var hot = n.hot ? '<span class="hot-mark" role="img" aria-label="' + escapeHTML(t("news.hot")) + '">🔥</span>' : "";
+      var hot = n.hot ? '<span class="hot-mark" role="img" aria-label="' + escapeHTML(t("news.hot")) + '"></span>' : "";
       return "<li" + (idx >= NEWS_VISIBLE && !state.newsExpanded ? " hidden" : "") + ">" +
         '<time datetime="' + n.date + '">' + formatNews(n.date) + '</time>' +
         '<span class="category ' + n.tag + '">' + escapeHTML(t("news.tag." + n.tag)) + '</span>' +

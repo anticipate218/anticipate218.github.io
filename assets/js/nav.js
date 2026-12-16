@@ -42,15 +42,15 @@
 
   links.forEach((a, i) => a.style.setProperty('--i', i));
 
-  /* ---------- 书签：横线用临界附近的弹簧，丝带按受驱单摆摆动 ----------
-   * The rule travels on a slightly underdamped spring (about 3% overshoot). The ribbon hangs
+  /* ---------- 书签：横线用临界阻尼弹簧，丝带按受驱单摆摆动 ----------
+   * The rule glides on a critically damped spring, so it never overshoots. The ribbon hangs
    * from it as a damped pendulum driven by the rule's horizontal acceleration. */
-  const SPRING = 160;
-  const DAMP = 2 * Math.sqrt(SPRING) * 0.76;
-  const SWING = 72;      // 固有频率约 1.35 Hz / natural frequency
-  const DRAG = 5.4;      // 约 1.5 秒内停稳 / settles in about 1.5 s
-  const COUPLE = 0.0048; // 移动一格约摆 8°，跨越多格约 35° / ~8° for one step, ~35° for long moves
-  const LIMIT = 0.62;
+  const SPRING = 135;
+  const DAMP = 2 * Math.sqrt(SPRING);
+  const SWING = 64;      // 固有频率约 1.27 Hz / natural frequency
+  const DRAG = 6.6;      // 约 1.1 秒内停稳 / settles in about 1.1 s
+  const COUPLE = 0.003;  // 移动一格约摆 3°，跨越全程约 20° / ~3° for one step, ~20° across the bar
+  const LIMIT = 0.42;
   const body = { x: 0, v: 0, w: 0, vw: 0, tx: 0, tw: 0, th: 0, om: 0, placed: false };
   let raf = 0;
   let last = 0;
@@ -152,11 +152,11 @@
     old.forEach(o => {
       o.classList.add('is-leaving');
       const out = o.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotateX(84deg)', opacity: 0 }],
-        { duration: 280, easing: 'cubic-bezier(.3,0,1,1)', fill: 'forwards' });
+        { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
       out.onfinish = () => o.remove();
     });
     page.animate([{ transform: 'rotateX(-84deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 420, delay: 70, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' });
+      { duration: 420, delay: 60, easing: 'cubic-bezier(.2,0,0,1)', fill: 'backwards' });
   }
 
   /* ---------- 当前章节 / current chapter ---------- */
@@ -396,7 +396,7 @@
       place(true);
       queue();
     }
-    if (arrived) setTimeout(() => sway(5.5), 560);
+    if (arrived) setTimeout(() => sway(1.8), 620);
   }).observe(root, { attributes: true, attributeFilter: ['data-lang', 'data-motion', 'class'], attributeOldValue: true });
 
   /* ---------- 初始化 / start ---------- */

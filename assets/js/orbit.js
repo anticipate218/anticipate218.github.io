@@ -1,4 +1,6 @@
-/* Orthographic Earth. Longitudes increase eastwards. No network or rendering library needed. */
+/* Orthographic Earth. Longitudes increase eastwards. No network or rendering library needed.
+ * Colours come from the theme (--orbit, --globe-*, --ring-*, --seal, --star-*) so the globe reads
+ * like an engraved plate: ink oceans, parchment land, muted-gold graticule and a cinnabar marker. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -45,10 +47,24 @@
     circle(c,x,y,size,g);
   }
   const orbits = [
-    [-.34,1.55,.39,1.15,'#85eaff'],
-    [.64,1.36,.49,4.93,'#ffd990'],
-    [-.92,1.39,.63,2.9,'#94b8ff']
+    [-.34,1.55,.39,1.15,'#c9b67c'],
+    [.64,1.36,.49,4.93,'#ece7da'],
+    [-.92,1.39,.63,2.9,'#9fc0e3']
   ];
+  const pal = {
+    land:'#e8e1cc', hi:'#1c3557', mid:'#0c2340', lo:'#05142b', rim:'#c9b67c', glow:'#9db4d1', grid:'#b3a369',
+    seal:'#b5473a', star1:'#ebe6da', star2:'#a9c0dc'
+  };
+  function readPalette() {
+    const css=getComputedStyle(root);
+    const hex=(name,fallback)=>{ const v=css.getPropertyValue(name).trim(); return /^#[0-9a-f]{6}$/i.test(v)?v:fallback; };
+    Object.assign(pal,{
+      land:hex('--orbit',pal.land), hi:hex('--globe-hi',pal.hi), mid:hex('--globe-mid',pal.mid), lo:hex('--globe-lo',pal.lo),
+      rim:hex('--globe-rim',pal.rim), glow:hex('--globe-glow',pal.glow), grid:hex('--globe-grid',pal.grid),
+      seal:hex('--seal',pal.seal), star1:hex('--star-1',pal.star1), star2:hex('--star-2',pal.star2)
+    });
+    ['--ring-1','--ring-2','--ring-3'].forEach((name,i)=>{ orbits[i][4]=hex(name,orbits[i][4]); });
+  }
   function rings(c,r,t,near,progress) {
     orbits.forEach(([inclination,a,b,phase,ink],i)=>{
       const start=near?0:Math.PI;
@@ -68,7 +84,7 @@
         glow.addColorStop(0,ink);glow.addColorStop(1,ink+'00');
         c.lineWidth=2.2; c.strokeStyle=glow;
         c.beginPath();c.ellipse(0,0,a*r,b*r,0,tail,f,i===1);c.stroke();
-        halo(c,x,y,10,ink); circle(c,x,y,2.5,'#fff');
+        halo(c,x,y,6,ink); circle(c,x,y,2.2,'#f4efe4');
       }
       c.restore();
     });
@@ -77,17 +93,17 @@
     if(r<1) return;
     const spin=(103 + 25*sin(t*.085) - 82*(1-formation))*rad;
     const co=cos(spin), si=sin(spin);
-    const k = max(.9,r/159), cyan = themeInk;
+    const k = max(.9,r/159);
     c.save(); c.translate(x,y);
     const glow=c.createRadialGradient(0,0,r*.89,0,0,r*1.32);
-    glow.addColorStop(0,'#208fffaa'); glow.addColorStop(.34,'#339fff4a'); glow.addColorStop(1,'#339fff00');
+    glow.addColorStop(0,pal.glow+'3a'); glow.addColorStop(.34,pal.glow+'16'); glow.addColorStop(1,pal.glow+'00');
     circle(c,0,0,r*1.32,glow);
     rings(c,r,t,false,formation*1.3);
     const ocean=c.createRadialGradient(-.33*r,-.45*r,0,0,0,r);
-    ocean.addColorStop(0,'#215e9c'); ocean.addColorStop(.55,'#0d365e');
-    ocean.addColorStop(.91,'#061a3e'); ocean.addColorStop(.986,'#14457a'); ocean.addColorStop(1,'#72ceff');
+    ocean.addColorStop(0,pal.hi); ocean.addColorStop(.55,pal.mid);
+    ocean.addColorStop(.91,pal.lo); ocean.addColorStop(.986,pal.mid); ocean.addColorStop(1,pal.rim+'99');
     circle(c,0,0,r,ocean);
-    c.strokeStyle='#76caff3d'; c.lineWidth=.65;
+    c.strokeStyle=pal.grid+'30'; c.lineWidth=.6;
     c.beginPath();
     for(let j=-75;j<=75;j+=15) {
       const lat=j*rad, v=cos(lat), h=sin(lat);
@@ -110,7 +126,7 @@
       }
     }
     c.stroke();
-    c.fillStyle=cyan;
+    c.fillStyle=pal.land;
     for(let i=0;i<lands.length;i++) {
       const [ax,ay,az,noise]=lands[i], zz=ax*si+az*co;
       const depth=zz*cp+ay*sp;
@@ -124,16 +140,16 @@
     }
     c.globalAlpha=1;
     const shade=c.createLinearGradient(-r*.5,-r*.4,r*.87,r*.6);
-    shade.addColorStop(0,'#06102200'); shade.addColorStop(1,'#000b29cc');
+    shade.addColorStop(0,pal.lo+'00'); shade.addColorStop(1,pal.lo+'cc');
     circle(c,0,0,r*.99,shade);
-    c.strokeStyle=cyan+'c0'; c.lineWidth=1; circle(c,0,0,r);
+    c.strokeStyle=pal.rim+'8c'; c.lineWidth=1; circle(c,0,0,r);
     // Changsha, Central South University.
     const lat=28.17*rad, lon=112.93*rad-spin;
     const px=r*sin(lon)*cos(lat), py=r*(cos(lon)*cos(lat)*sp-sin(lat)*cp);
     const beat=((t*.7)%1+1)%1;
     c.globalAlpha=smooth(formation*3-1.8);
-    halo(c,px,py,13*k,'#ffb634'); circle(c,px,py,2.7*k,'#fff6ba');
-    c.strokeStyle='#ffe697'+Math.round((1-beat)*255).toString(16).padStart(2,'0');
+    halo(c,px,py,9*k,pal.seal); circle(c,px,py,2.5*k,'#f6eedc');
+    c.strokeStyle=pal.seal+Math.round((1-beat)*200).toString(16).padStart(2,'0');
     circle(c,px,py,(4+beat*14)*k); c.globalAlpha=1;
     rings(c,r,t,true,formation*1.3);
     c.restore();
@@ -147,16 +163,16 @@
       const trail=R*(.001+(.04+seed*.2)*(1-smooth(p*1.75)));
       const a=cos(angle),b=sin(angle);
       c.globalAlpha=.25+.45*seed+.23*sin(sec*2+dist*50);
-      c.strokeStyle=i%3?'#b5e3ff':'#649cff';
+      c.strokeStyle=i%3?pal.star1:pal.star2;
       c.lineWidth=.5+seed*1.15;
       c.beginPath(); c.moveTo(a*(R-trail),b*(R-trail)); c.lineTo(a*R,b*R); c.stroke();
     }
     c.restore();
   }
-  let themeInk, stage, sky, inView=true, paused=false, t=0, prev=0, start=0, raf=0, safety;
+  let stage, sky, inView=true, paused=false, t=0, prev=0, start=0, raf=0, safety;
   function motion() { return !reduce.matches && root.dataset.motion!=='off'; }
   function measure() {
-    themeInk=getComputedStyle(root).getPropertyValue('--orbit').trim();
+    readPalette();
     stage=fit(globe);
     if(!intro.hidden) {
       sky=fit(shot);
@@ -223,9 +239,10 @@
       earth(c,cx,cy,r,t+sec*.4,ease(p/.36));
       if(p<.34) {
         const burst=1-smooth(p/.34);
-        c.save();c.globalCompositeOperation='lighter'; c.globalAlpha=burst;
-        halo(c,cx,cy,min(w*.48,h*.43),'#69bdff');
-        c.translate(cx,cy);c.scale(1,.018);halo(c,0,0,w*.61,'#d8ffff');
+        c.save();c.globalCompositeOperation='lighter'; c.globalAlpha=burst*.38;
+        halo(c,cx,cy,min(w*.48,h*.43),pal.glow);
+        c.globalAlpha=burst*.5;
+        c.translate(cx,cy);c.scale(1,.018);halo(c,0,0,w*.61,pal.star1);
         c.restore();
       }
       volume.style.setProperty("--hinge", (-178*fold)+"deg");

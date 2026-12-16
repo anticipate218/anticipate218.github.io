@@ -9,12 +9,14 @@
     html, body { height: 100%; margin: 0; }
     body {
       display: grid; place-items: center; text-align: center;
-      background: radial-gradient(900px 500px at 70% 0%, rgba(40, 90, 200, .35), transparent 60%), #050a1a;
-      color: #e8eefc; font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: radial-gradient(900px 500px at 70% 0%, rgba(22, 52, 90, .55), transparent 60%), #001732;
+      color: #f1eee9; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     }
-    h1 { font-size: clamp(3rem, 12vw, 6rem); margin: 0; background: linear-gradient(90deg, #5aa9ff, #8ef0ff, #b69cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    p { color: #9aa8c7; margin: .4em 0 1.4em; }
-    a { display: inline-block; padding: .6em 1.2em; border-radius: 12px; background: linear-gradient(135deg, #5aa9ff, #b69cff); color: #04122b; font-weight: 700; text-decoration: none; }
+    h1 { margin: 0; color: #f1eee9; font: 400 96px/1 Georgia, "Times New Roman", "Noto Serif SC", serif; }
+    h1::after { content: ""; display: block; width: 64px; height: 1px; margin: 22px auto 0; background: #c9b67c; }
+    p { color: #b9bcc1; margin: 1.2em 0 1.6em; }
+    a { display: inline-block; padding: .6em 1.2em; border: 1px solid #c9b67c; border-radius: 4px; color: #e9dfbf; text-decoration: none; transition: background-color .3s, color .3s; }
+    a:hover { background: #c9b67c; color: #001732; }
   </style>
 </head>
 <body>

@@ -7,7 +7,8 @@ Source of my academic homepage, deployed on GitHub Pages.
 ## 特性 / Features
 
 - **中英双语**：右上角一键切换，记住选择；也支持 `?lang=en` / `?lang=zh`。
-- **四套主题 + 跟随系统**：星穹 Celestial、晴空 Daylight、极光 Aurora、纸本 Paper；支持 `?theme=aurora`。
+- **四套学术配色 + 跟随系统**：牛津蓝 Oxford、象牙白 Ivory、墨绿 Library、纸本 Paper，参数分别为 `?theme=celestial`、`daylight`、`aurora`、`paper`。配色参照牛津大学品牌规范，以 Oxford Blue 为主色，辅色只用天蓝、哑光金和赭红。
+- **书脊式顶栏**：滚动后收拢成带压印细框的书脊，哑光金横线和赭红书签标出当前章节，书眉显示章节名，底边刻度记录阅读进度，标志中的卫星随滚动绕行。小屏幕打开的目录页会像书页一样翻入。
 - **开场动画**以点阵地球为书封，翻至双语目录。正文沿滚动方向呈现翻页效果，点击右下角折页可转到下一节。支持跳过、重播和减少动态效果。访问 `#publications`、`#awards`、`#projects` 等直达链接时跳过开场。
 - **顶栏导航**在页面顶部与首屏连成一体，滚动后收拢成带烫金边框的书脊。金色书签以弹簧和单摆物理滑到当前章节并轻微摆动，书眉翻页显示章节名，底边刻度记录阅读进度，标志里的卫星随滚动绕行。小屏幕上，目录页像书页一样从书脊翻开，并给出中英对照章节名。支持键盘操作、`aria-current` 和减少动态效果。
 - **论文与荣誉**支持研究方向筛选、BibTeX 复制，以及按照时间展示奖项、赛道、署名或团队角色。
@@ -22,11 +23,13 @@ Source of my academic homepage, deployed on GitHub Pages.
 index.html                 页面结构 / markup
 404.html                   404 页面
 assets/css/style.css       样式与主题变量 / styles & theme tokens
+assets/css/nav.css         顶栏、书签与目录页 / top bar, bookmark and contents page
 assets/js/data.js          全部内容（个人信息、论文、动态、项目）/ all content
 assets/js/i18n.js          界面文案 / UI strings
 assets/js/viz.js           等距贡献日历 / isometric contribution calendar
 assets/js/main.js          交互逻辑 / behaviour
 assets/js/pages.js         目录、页码与翻页动效 / chapters and transitions
+assets/js/nav.js           滚动高亮、书签物理效果与目录页 / scroll spy, bookmark physics and contents page
 assets/js/nav.js           顶栏、书签、书眉、阅读进度与手机目录 / top bar, bookmark, running head, progress and contents page
 assets/css/edition.css     书封与内页样式 / cover and pages
 assets/css/nav.css         顶栏与目录页样式 / top bar and contents page
